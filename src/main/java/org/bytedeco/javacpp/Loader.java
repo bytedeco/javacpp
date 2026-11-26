@@ -164,6 +164,26 @@ public class Loader {
         return WINDOWS && file.exists() ? file.toPath().toRealPath().toFile() : file.getCanonicalFile();
     }
 
+    /**
+     * Returns {@code new File(directory, name)}, after checking that the name, which may come
+     * from an archive entry or a resource URL, does not resolve outside of the directory.
+     * The check is done on the normalized paths, without resolving symbolic links, since
+     * resources are allowed to be symbolic links pointing anywhere.
+     *
+     * @param directory the directory that the file must stay inside of
+     * @param name the relative name of the file, possibly from an untrusted source
+     * @return the File object representing the file inside the directory
+     * @throws IOException if the name resolves outside of the directory
+     */
+    static File getContainedFile(File directory, String name) throws IOException {
+        File file = new File(directory, name);
+        Path directoryPath = new File(directory, "").toPath().toAbsolutePath().normalize();
+        if (!file.toPath().toAbsolutePath().normalize().startsWith(directoryPath)) {
+            throw new IOException("Name \"" + name + "\" resolves outside of " + directoryPath);
+        }
+        return file;
+    }
+
     /** Returns {@code loadProperties(false)}. */
     public static Properties loadProperties() {
         return loadProperties(false);
@@ -527,14 +547,14 @@ public class Loader {
                 if (parentName != null) {
                     subdirName = subdirName + File.separator + parentName;
                 }
-                cacheSubdir = new File(cacheSubdir, subdirName);
+                cacheSubdir = getContainedFile(cacheSubdir, subdirName);
             }
         } else if (urlConnection instanceof HttpURLConnection) {
             size = urlConnection.getContentLength();
             timestamp = urlConnection.getLastModified();
             if (!noSubdir) {
                 String path = resourceURL.getHost() + resourceURL.getPath();
-                cacheSubdir = new File(cacheSubdir, path.substring(0, path.lastIndexOf('/') + 1));
+                cacheSubdir = getContainedFile(cacheSubdir, path.substring(0, path.lastIndexOf('/') + 1));
             }
         } else if (resourceURL.getProtocol().equals("jrt")) {
             String p = resourceURL.getPath();
@@ -554,7 +574,7 @@ public class Loader {
                 timestamp = 0;
             }
             if (!noSubdir) {
-                cacheSubdir = new File(cacheSubdir, urlFile.getParentFile().getName());
+                cacheSubdir = getContainedFile(cacheSubdir, urlFile.getParentFile().getName());
             }
         } else {
             if (urlFile.exists()) {
@@ -565,7 +585,7 @@ public class Loader {
                 timestamp = urlConnection.getLastModified();
             }
             if (!noSubdir) {
-                cacheSubdir = new File(cacheSubdir, urlFile.getParentFile().getName());
+                cacheSubdir = getContainedFile(cacheSubdir, urlFile.getParentFile().getName());
             }
         }
         if (splitURL.length > 1 && splitURL[1] != null && splitURL[1].length() > 0) {
@@ -575,7 +595,7 @@ public class Loader {
             reference = newName.equals(name);
             name = newName;
         }
-        File file = new File(cacheSubdir, name);
+        File file = getContainedFile(cacheSubdir, name);
         File lockFile = new File(cacheDir, ".lock");
         FileChannel lockChannel = null;
         FileLock lock = null;
@@ -797,7 +817,7 @@ public class Loader {
                     long entrySize = entry.getSize();
                     long entryTimestamp = entry.getTime();
                     if (entryName.startsWith(jarEntryName)) {
-                        File file = new File(directoryOrFile, entryName.substring(jarEntryName.length()));
+                        File file = getContainedFile(directoryOrFile, entryName.substring(jarEntryName.length()));
                         if (entry.isDirectory()) {
                             file.mkdirs();
                         } else if (!cacheDirectory || !file.exists() || file.length() != entrySize
