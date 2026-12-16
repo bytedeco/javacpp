@@ -26,13 +26,19 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.Test;
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeTrue;
 
 /**
- * Test cases for the resource extraction done by {@link Loader}.
+ * Test cases for the resource extraction and the cache directory of {@link Loader}.
  *
  * @author Javid Khan
  */
@@ -109,6 +115,65 @@ public class LoaderTest {
             assertFalse(new File(tempDir, "escaped.txt").exists());
         } finally {
             Loader.cacheDir = savedCacheDir;
+        }
+    }
+
+    /** The permissions that must not be given to a directory inside {@code java.io.tmpdir}. */
+    static final Set<PosixFilePermission> OTHER_USERS =
+            EnumSet.range(PosixFilePermission.GROUP_READ, PosixFilePermission.OTHERS_EXECUTE);
+
+    /** Returns whether the filesystem of the given directory keeps POSIX permissions. */
+    static boolean hasPosixPermissions(File directory) {
+        return Files.getFileAttributeView(directory.toPath(), PosixFileAttributeView.class) != null;
+    }
+
+    /** Calls {@link Loader#getCacheDir(String[], String, String)} with the given directory in place of
+     *  {@code java.io.tmpdir} and with the other candidates ruled out, so that the fallback inside it
+     *  is the only one left. */
+    static File getCacheDirIn(File tmpdir) throws IOException {
+        // a file, not a directory, so that the ~/.javacpp/cache/ candidate cannot be created
+        File home = new File(tmpdir, "home");
+        assertTrue(home.createNewFile());
+        String[] dirNames = {null, null, new File(home, ".javacpp/cache/").getAbsolutePath()};
+        return Loader.getCacheDir(dirNames, tmpdir.getAbsolutePath(), System.getProperty("user.name"));
+    }
+
+    @Test public void testCacheDirInTempDir() throws Exception {
+        System.out.println("CacheDirInTempDir");
+        File tmpdir = Files.createTempDirectory("javacpp-loader").toFile();
+        try {
+            File cacheDir = getCacheDirIn(tmpdir);
+            File dir = cacheDir.getParentFile();
+            assertEquals("cache", cacheDir.getName());
+            assertEquals(".javacpp-" + System.getProperty("user.name"), dir.getName());
+            assertEquals(Loader.getCanonicalFile(tmpdir), dir.getParentFile());
+            if (hasPosixPermissions(dir)) {
+                Set<PosixFilePermission> permissions = Files.getPosixFilePermissions(dir.toPath());
+                for (PosixFilePermission permission : OTHER_USERS) {
+                    assertFalse(dir + " has " + permission, permissions.contains(permission));
+                }
+            }
+        } finally {
+            Loader.deleteDirectory(tmpdir);
+        }
+    }
+
+    @Test public void testCacheDirWritableByOtherUsers() throws Exception {
+        System.out.println("CacheDirWritableByOtherUsers");
+        File tmpdir = Files.createTempDirectory("javacpp-loader").toFile();
+        assumeTrue(hasPosixPermissions(tmpdir));
+        try {
+            // stands in for a directory that another user of the machine got there first
+            File dir = new File(tmpdir, ".javacpp-" + System.getProperty("user.name"));
+            assertTrue(dir.mkdir());
+            Files.setPosixFilePermissions(dir.toPath(), PosixFilePermissions.fromString("rwxrwxrwx"));
+            try {
+                fail("Extracted to " + getCacheDirIn(tmpdir));
+            } catch (IOException e) {
+                // expected: nothing should get extracted where other users can replace it
+            }
+        } finally {
+            Loader.deleteDirectory(tmpdir);
         }
     }
 }
