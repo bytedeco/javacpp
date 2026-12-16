@@ -107,12 +107,12 @@
       <version>${project.version}</version>
       <classifier>${javacpp.platform.ios-arm64}</classifier>
     </dependency>
-    <dependency>
-      <groupId>org.bytedeco</groupId>
-      <artifactId>javacpp</artifactId>
-      <version>${project.version}</version>
-      <classifier>${javacpp.platform.ios-x86_64}</classifier>
-    </dependency>
+<!--    <dependency>-->
+<!--      <groupId>org.bytedeco</groupId>-->
+<!--      <artifactId>javacpp</artifactId>-->
+<!--      <version>${project.version}</version>-->
+<!--      <classifier>${javacpp.platform.ios-x86_64}</classifier>-->
+<!--    </dependency>-->
 <!--    <dependency>-->
 <!--      <groupId>org.bytedeco</groupId>-->
 <!--      <artifactId>javacpp</artifactId>-->
@@ -155,12 +155,12 @@
       <version>${project.version}</version>
       <classifier>${javacpp.platform.macosx-arm64}</classifier>
     </dependency>
-    <dependency>
-      <groupId>org.bytedeco</groupId>
-      <artifactId>javacpp</artifactId>
-      <version>${project.version}</version>
-      <classifier>${javacpp.platform.macosx-x86_64}</classifier>
-    </dependency>
+<!--    <dependency>-->
+<!--      <groupId>org.bytedeco</groupId>-->
+<!--      <artifactId>javacpp</artifactId>-->
+<!--      <version>${project.version}</version>-->
+<!--      <classifier>${javacpp.platform.macosx-x86_64}</classifier>-->
+<!--    </dependency>-->
     <dependency>
       <groupId>org.bytedeco</groupId>
       <artifactId>javacpp</artifactId>
@@ -306,17 +306,17 @@
 //                      requires static org.bytedeco.javacpp.android.x86_64;
 //                      requires static org.bytedeco.javacpp.freebsd.x86_64;
                       requires static org.bytedeco.javacpp.ios.arm64;
-                      requires static org.bytedeco.javacpp.ios.x86_64;
-                      requires static org.bytedeco.javacpp.linux.armhf;
+//                      requires static org.bytedeco.javacpp.ios.x86_64;
+//                      requires static org.bytedeco.javacpp.linux.armhf;
                       requires static org.bytedeco.javacpp.linux.arm64;
                       requires static org.bytedeco.javacpp.linux.ppc64le;
                       requires static org.bytedeco.javacpp.linux.riscv64;
-                      requires static org.bytedeco.javacpp.linux.x86;
+//                      requires static org.bytedeco.javacpp.linux.x86;
                       requires static org.bytedeco.javacpp.linux.x86_64;
                       requires static org.bytedeco.javacpp.macosx.arm64;
-                      requires static org.bytedeco.javacpp.macosx.x86_64;
+//                      requires static org.bytedeco.javacpp.macosx.x86_64;
                       requires static org.bytedeco.javacpp.windows.arm64;
-                      requires static org.bytedeco.javacpp.windows.x86;
+//                      requires static org.bytedeco.javacpp.windows.x86;
                       requires static org.bytedeco.javacpp.windows.x86_64;
                     }
                   </moduleInfoSource>

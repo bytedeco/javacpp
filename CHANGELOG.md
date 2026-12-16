@@ -1,4 +1,8 @@
 
+ * Enable full RELRO for JNI libraries in Linux platform properties ([pull #836](https://github.com/bytedeco/javacpp/pull/836))
+ * Restrict access to cache directory created inside system-wide `java.io.tmpdir` ([pull #835](https://github.com/bytedeco/javacpp/pull/835))
+ * Ensure `Loader` does not return files from outside its cache directory ([pull #834](https://github.com/bytedeco/javacpp/pull/834))
+
 ### August 10, 2026 version 1.5.14
  * Add compiler options for C++20, C++23, and C++26 to platform properties files
  * Fix `Parser` failing on `template<... operator<...` functions ([pull #829](https://github.com/bytedeco/javacpp/pull/829))
