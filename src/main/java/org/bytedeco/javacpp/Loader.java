@@ -1028,39 +1028,57 @@ public class Loader {
     /** Creates and returns {@code System.getProperty("org.bytedeco.javacpp.cachedir")} or {@code ~/.javacpp/cache/} when not set. */
     public static File getCacheDir() throws IOException {
         if (cacheDir == null) {
-            String[] dirNames = {System.getProperty("org.bytedeco.javacpp.cachedir"),
-                                 System.getProperty("org.bytedeco.javacpp.cacheDir"),
-                                 System.getProperty("user.home") + "/.javacpp/cache/"};
-            for (String dirName : dirNames) {
-                if (dirName != null) {
-                    File f = new File(dirName);
-                    try {
-                        if ((f.exists() || f.mkdirs()) && f.canRead() && f.canWrite() && f.canExecute()) {
-                            cacheDir = getCanonicalFile(f);
-                            break;
-                        }
-                    } catch (SecurityException e) {
-                        logger.warn("Could not access " + f + ": " + e.getMessage());
-                        // No access, try the next option.
-                    }
-                }
-            }
-            if (cacheDir == null) {
-                // ... and fall back on java.io.tmpdir, but only on a directory other users cannot get at.
-                File f = getTempCacheDir();
+            cacheDir = getCacheDir(new String[] {System.getProperty("org.bytedeco.javacpp.cachedir"),
+                                                 System.getProperty("org.bytedeco.javacpp.cacheDir"),
+                                                 System.getProperty("user.home") + "/.javacpp/cache/"},
+                                   System.getProperty("java.io.tmpdir"), System.getProperty("user.name"));
+        }
+        return cacheDir;
+    }
+
+    /**
+     * Returns the first of the given directories that we can create and use for the cache, or the
+     * fallback inside {@code tmpdir} from {@link #getTempCacheDir(String, String)} when there is
+     * none. Takes as arguments the values that {@link #getCacheDir()} reads from the system
+     * properties, so that it can be called on other ones without having to set them.
+     *
+     * @param dirNames to try in order, null entries skipped
+     * @param tmpdir usually {@code System.getProperty("java.io.tmpdir")}
+     * @param userName usually {@code System.getProperty("user.name")}
+     * @return the directory to use for the cache
+     * @throws IOException when none of them can be used
+     */
+    static File getCacheDir(String[] dirNames, String tmpdir, String userName) throws IOException {
+        File dir = null;
+        for (String dirName : dirNames) {
+            if (dirName != null) {
+                File f = new File(dirName);
                 try {
-                    if (f != null && (f.exists() || f.mkdirs()) && f.canRead() && f.canWrite() && f.canExecute()) {
-                        cacheDir = getCanonicalFile(f);
+                    if ((f.exists() || f.mkdirs()) && f.canRead() && f.canWrite() && f.canExecute()) {
+                        dir = getCanonicalFile(f);
+                        break;
                     }
                 } catch (SecurityException e) {
                     logger.warn("Could not access " + f + ": " + e.getMessage());
+                    // No access, try the next option.
                 }
             }
         }
-        if (cacheDir == null) {
+        if (dir == null) {
+            // ... and fall back on java.io.tmpdir, but only on a directory other users cannot get at.
+            File f = getTempCacheDir(tmpdir, userName);
+            try {
+                if (f != null && (f.exists() || f.mkdirs()) && f.canRead() && f.canWrite() && f.canExecute()) {
+                    dir = getCanonicalFile(f);
+                }
+            } catch (SecurityException e) {
+                logger.warn("Could not access " + f + ": " + e.getMessage());
+            }
+        }
+        if (dir == null) {
             throw new IOException("Could not create the cache: Set the \"org.bytedeco.javacpp.cachedir\" system property.");
         }
-        return cacheDir;
+        return dir;
     }
 
     /**
@@ -1091,15 +1109,17 @@ public class Loader {
     }
 
     /**
-     * Returns the directory inside {@code System.getProperty("java.io.tmpdir")} that
-     * {@link #getCacheDir()} falls back on, after making sure the other users of the machine cannot
-     * write to it, since anything we extract there gets loaded as a native library later on.
+     * Returns the directory inside {@code tmpdir} that {@link #getCacheDir()} falls back on, after
+     * making sure the other users of the machine cannot write to it, since anything we extract
+     * there gets loaded as a native library later on.
      *
+     * @param tmpdir usually {@code System.getProperty("java.io.tmpdir")}
+     * @param userName usually {@code System.getProperty("user.name")}
      * @return the cache directory to use, or null when the directory cannot be created or when it
      *         exists already in a state that leaves it open to the other users
      */
-    static File getTempCacheDir() {
-        File dir = new File(System.getProperty("java.io.tmpdir"), ".javacpp-" + System.getProperty("user.name"));
+    static File getTempCacheDir(String tmpdir, String userName) {
+        File dir = new File(tmpdir, ".javacpp-" + userName);
         try {
             Path path = dir.toPath();
             if (!Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {

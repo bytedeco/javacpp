@@ -127,35 +127,15 @@ public class LoaderTest {
         return Files.getFileAttributeView(directory.toPath(), PosixFileAttributeView.class) != null;
     }
 
-    /** Calls {@link Loader#getCacheDir()} with the given directory as {@code java.io.tmpdir} and with
-     *  the other candidates ruled out, so that the fallback inside it is the only one left. */
+    /** Calls {@link Loader#getCacheDir(String[], String, String)} with the given directory in place of
+     *  {@code java.io.tmpdir} and with the other candidates ruled out, so that the fallback inside it
+     *  is the only one left. */
     static File getCacheDirIn(File tmpdir) throws IOException {
-        File cacheDir = Loader.cacheDir;
-        String cachedir = System.getProperty("org.bytedeco.javacpp.cachedir");
-        String cacheDirName = System.getProperty("org.bytedeco.javacpp.cacheDir");
-        String userHome = System.getProperty("user.home");
-        String ioTmpdir = System.getProperty("java.io.tmpdir");
+        // a file, not a directory, so that the ~/.javacpp/cache/ candidate cannot be created
         File home = new File(tmpdir, "home");
         assertTrue(home.createNewFile());
-        try {
-            Loader.cacheDir = null;
-            System.clearProperty("org.bytedeco.javacpp.cachedir");
-            System.clearProperty("org.bytedeco.javacpp.cacheDir");
-            // a file, not a directory, so that ~/.javacpp/cache/ cannot be created
-            System.setProperty("user.home", home.getAbsolutePath());
-            System.setProperty("java.io.tmpdir", tmpdir.getAbsolutePath());
-            return Loader.getCacheDir();
-        } finally {
-            Loader.cacheDir = cacheDir;
-            System.setProperty("java.io.tmpdir", ioTmpdir);
-            System.setProperty("user.home", userHome);
-            if (cachedir != null) {
-                System.setProperty("org.bytedeco.javacpp.cachedir", cachedir);
-            }
-            if (cacheDirName != null) {
-                System.setProperty("org.bytedeco.javacpp.cacheDir", cacheDirName);
-            }
-        }
+        String[] dirNames = {null, null, new File(home, ".javacpp/cache/").getAbsolutePath()};
+        return Loader.getCacheDir(dirNames, tmpdir.getAbsolutePath(), System.getProperty("user.name"));
     }
 
     @Test public void testCacheDirInTempDir() throws Exception {
