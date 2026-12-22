@@ -44,6 +44,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -424,7 +425,7 @@ public class Generator {
 
         if (loadSuffix == null) {
             loadSuffix = "";
-            String p = clsProperties.getProperty("platform.library.static", "false").toLowerCase();
+            String p = clsProperties.getProperty("platform.library.static", "false").toLowerCase(Locale.ROOT);
             if (p.equals("true") || p.equals("t") || p.equals("")) {
                 loadSuffix = "_" + clsProperties.getProperty("platform.library");
             }
@@ -3320,7 +3321,7 @@ public class Generator {
                 Annotation passBy = by(callbackParameterAnnotations[j]);
                 if (callbackParameterTypes[j].isPrimitive()) {
                     out.println("    args[" + j + "]." +
-                            signature(callbackParameterTypes[j]).toLowerCase() + " = (" +
+                            signature(callbackParameterTypes[j]).toLowerCase(Locale.ROOT) + " = (" +
                             jniTypeName(callbackParameterTypes[j]) + ")" +
                             (passBy instanceof ByPtr || passBy instanceof ByPtrRef ? "*arg" : "arg") + j + ";");
                 } else if (Enum.class.isAssignableFrom(callbackParameterTypes[j])) {

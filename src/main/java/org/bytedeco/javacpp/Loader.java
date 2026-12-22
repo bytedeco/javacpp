@@ -57,6 +57,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -107,11 +108,11 @@ public class Loader {
          * @return {@code System.getProperty("org.bytedeco.javacpp.platform", platform)}
          */
         public static String getPlatform() {
-            String jvmName = System.getProperty("java.vm.name", "").toLowerCase();
-            String osName  = System.getProperty("os.name", "").toLowerCase();
-            String osArch  = System.getProperty("os.arch", "").toLowerCase();
-            String abiType = System.getProperty("sun.arch.abi", "").toLowerCase();
-            String libPath = System.getProperty("sun.boot.library.path", "").toLowerCase();
+            String jvmName = System.getProperty("java.vm.name", "").toLowerCase(Locale.ROOT);
+            String osName  = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+            String osArch  = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+            String abiType = System.getProperty("sun.arch.abi", "").toLowerCase(Locale.ROOT);
+            String libPath = System.getProperty("sun.boot.library.path", "").toLowerCase(Locale.ROOT);
             if (jvmName.startsWith("dalvik") && osName.startsWith("linux")) {
                 osName = "android";
             } else if (jvmName.startsWith("robovm") && osName.startsWith("darwin")) {
@@ -536,7 +537,7 @@ public class Loader {
         long size = 0, timestamp = 0;
         File cacheDir = getCacheDir();
         File cacheSubdir = cacheDir;
-        String s = System.getProperty("org.bytedeco.javacpp.cachedir.nosubdir", "false").toLowerCase();
+        String s = System.getProperty("org.bytedeco.javacpp.cachedir.nosubdir", "false").toLowerCase(Locale.ROOT);
         boolean noSubdir = s.equals("true") || s.equals("t") || s.equals("");
         URLConnection urlConnection = resourceURL.openConnection();
         if (urlConnection instanceof JarURLConnection) {
@@ -985,20 +986,20 @@ public class Loader {
     static boolean findLibraries = true;
 
     static {
-        String s = System.getProperty("org.bytedeco.javacpp.pathsfirst", "false").toLowerCase();
-        s = System.getProperty("org.bytedeco.javacpp.pathsFirst", s).toLowerCase();
+        String s = System.getProperty("org.bytedeco.javacpp.pathsfirst", "false").toLowerCase(Locale.ROOT);
+        s = System.getProperty("org.bytedeco.javacpp.pathsFirst", s).toLowerCase(Locale.ROOT);
         pathsFirst = s.equals("true") || s.equals("t") || s.equals("");
 
-        s = System.getProperty("org.bytedeco.javacpp.cancreatesymboliclink", WINDOWS ? "false" : "true").toLowerCase();
-        s = System.getProperty("org.bytedeco.javacpp.canCreateSymbolicLink", s).toLowerCase();
+        s = System.getProperty("org.bytedeco.javacpp.cancreatesymboliclink", WINDOWS ? "false" : "true").toLowerCase(Locale.ROOT);
+        s = System.getProperty("org.bytedeco.javacpp.canCreateSymbolicLink", s).toLowerCase(Locale.ROOT);
         canCreateSymbolicLink = s.equals("true") || s.equals("t") || s.equals("");
 
-        s = System.getProperty("org.bytedeco.javacpp.cachelibraries", "true").toLowerCase();
-        s = System.getProperty("org.bytedeco.javacpp.cacheLibraries", s).toLowerCase();
+        s = System.getProperty("org.bytedeco.javacpp.cachelibraries", "true").toLowerCase(Locale.ROOT);
+        s = System.getProperty("org.bytedeco.javacpp.cacheLibraries", s).toLowerCase(Locale.ROOT);
         cacheLibraries = s.equals("true") || s.equals("t") || s.equals("");
 
-        s = System.getProperty("org.bytedeco.javacpp.findlibraries", "true").toLowerCase();
-        s = System.getProperty("org.bytedeco.javacpp.findLibraries", s).toLowerCase();
+        s = System.getProperty("org.bytedeco.javacpp.findlibraries", "true").toLowerCase(Locale.ROOT);
+        s = System.getProperty("org.bytedeco.javacpp.findLibraries", s).toLowerCase(Locale.ROOT);
         findLibraries = s.equals("true") || s.equals("t") || s.equals("");
     }
 
@@ -1173,8 +1174,8 @@ public class Loader {
     /** Returns {@code System.getProperty("org.bytedeco.javacpp.loadlibraries")}.
      *  Flag set by the {@link Builder} to tell us not to try to load anything. */
     public static boolean isLoadLibraries() {
-        String s = System.getProperty("org.bytedeco.javacpp.loadlibraries", "true").toLowerCase();
-        s = System.getProperty("org.bytedeco.javacpp.loadLibraries", s).toLowerCase();
+        String s = System.getProperty("org.bytedeco.javacpp.loadlibraries", "true").toLowerCase(Locale.ROOT);
+        s = System.getProperty("org.bytedeco.javacpp.loadLibraries", s).toLowerCase(Locale.ROOT);
         return s.equals("true") || s.equals("t") || s.equals("");
     }
 

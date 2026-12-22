@@ -34,6 +34,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.Properties;
@@ -209,12 +210,12 @@ public class Parser {
                     }
                     continue;
                 }
-                int dim = containerName.toLowerCase().endsWith("optional")
-                       || containerName.toLowerCase().endsWith("variant")
-                       || containerName.toLowerCase().endsWith("tuple")
-                       || containerName.toLowerCase().endsWith("function")
-                       || containerName.toLowerCase().endsWith("pair") ? 0 : 1;
-                boolean string = containerName.toLowerCase().endsWith("string");
+                int dim = containerName.toLowerCase(Locale.ROOT).endsWith("optional")
+                       || containerName.toLowerCase(Locale.ROOT).endsWith("variant")
+                       || containerName.toLowerCase(Locale.ROOT).endsWith("tuple")
+                       || containerName.toLowerCase(Locale.ROOT).endsWith("function")
+                       || containerName.toLowerCase(Locale.ROOT).endsWith("pair") ? 0 : 1;
+                boolean string = containerName.toLowerCase(Locale.ROOT).endsWith("string");
                 boolean constant = info.cppNames[0].startsWith("const "), resizable = !constant;
                 Type containerType = new Parser(this, info.cppNames[0]).type(context),
                         indexType, valueType, firstType = null, secondType = null;
@@ -242,30 +243,30 @@ public class Parser {
                 boolean tuple = false;
                 boolean function = false;
                 if (valueType.javaName == null || valueType.javaName.length() == 0
-                        || containerName.toLowerCase().endsWith("bitset")) {
+                        || containerName.toLowerCase(Locale.ROOT).endsWith("bitset")) {
                     indexFunction = "";
                     valueType.javaName = "boolean";
                     resizable = false;
-                } else if (containerName.toLowerCase().endsWith("dict")) {
+                } else if (containerName.toLowerCase(Locale.ROOT).endsWith("dict")) {
                     indexFunction = "(function = \"operator []\")";
                     iteratorType = "Iterator";
                     keyVariable = "key()";
                     valueVariable = "value()";
                     dict = true;
-                } else if (containerName.toLowerCase().endsWith("list")
-                        || containerName.toLowerCase().endsWith("optional")
-                        || containerName.toLowerCase().endsWith("variant")
-                        || containerName.toLowerCase().endsWith("tuple")
-                        || containerName.toLowerCase().endsWith("function")
-                        || containerName.toLowerCase().endsWith("set")) {
+                } else if (containerName.toLowerCase(Locale.ROOT).endsWith("list")
+                        || containerName.toLowerCase(Locale.ROOT).endsWith("optional")
+                        || containerName.toLowerCase(Locale.ROOT).endsWith("variant")
+                        || containerName.toLowerCase(Locale.ROOT).endsWith("tuple")
+                        || containerName.toLowerCase(Locale.ROOT).endsWith("function")
+                        || containerName.toLowerCase(Locale.ROOT).endsWith("set")) {
                     if (containerType.arguments.length > 1) {
                         valueType = indexType;
                     }
                     indexType = null;
                     resizable = false;
-                    list = containerName.toLowerCase().endsWith("list");
-                    tuple = containerName.toLowerCase().endsWith("tuple");
-                    function = containerName.toLowerCase().endsWith("function");
+                    list = containerName.toLowerCase(Locale.ROOT).endsWith("list");
+                    tuple = containerName.toLowerCase(Locale.ROOT).endsWith("tuple");
+                    function = containerName.toLowerCase(Locale.ROOT).endsWith("function");
                 } else if (!constant && !resizable) {
                     indexFunction = ""; // maps need operator[] to be writable
                 }
@@ -276,10 +277,10 @@ public class Parser {
                     valueType = valueType.arguments[0];
                 }
                 int valueTemplate = valueType.cppName.indexOf("<");
-                if (containerName.toLowerCase().endsWith("pair")) {
+                if (containerName.toLowerCase(Locale.ROOT).endsWith("pair")) {
                     firstType = containerType.arguments[0];
                     secondType = containerType.arguments[1];
-                } else if (dim > 0 && valueTemplate >= 0 && valueType.cppName.substring(0, valueTemplate).toLowerCase().endsWith("pair")) {
+                } else if (dim > 0 && valueTemplate >= 0 && valueType.cppName.substring(0, valueTemplate).toLowerCase(Locale.ROOT).endsWith("pair")) {
                     firstType = valueType.arguments[0];
                     secondType = valueType.arguments[1];
                 }
@@ -471,7 +472,7 @@ public class Parser {
                             n++;
                         }
                     }
-                    if (dim == 1 && !containerName.toLowerCase().endsWith("bitset") && containerType.arguments.length >= 1 && containerType.arguments[containerType.arguments.length - 1].javaName.length() > 0) {
+                    if (dim == 1 && !containerName.toLowerCase(Locale.ROOT).endsWith("bitset") && containerType.arguments.length >= 1 && containerType.arguments[containerType.arguments.length - 1].javaName.length() > 0) {
                         decl.text += "\n";
                         if (indexType == null || (!indexType.javaName.equals("long") && containerType.arguments.length == 1)) {
                             decl.text += "    public " + removeAnnotations(valueType.javaName) + " front() { try (Iterator it = begin()) { return it.get(); } }\n";
@@ -2960,7 +2961,7 @@ public class Parser {
                     if (nameAnnotation.length() == 0) {
                         nameAnnotation = "@Name(\"" + shortName + "\") ";
                     }
-                    capitalizedJavaName = javaName.substring(0, 1).toUpperCase() + javaName.substring(1);
+                    capitalizedJavaName = javaName.substring(0, 1).toUpperCase(Locale.ROOT) + javaName.substring(1);
                     javaName = "get" + capitalizedJavaName;
                 }
                 if (nameAnnotation.length() > 0) {
