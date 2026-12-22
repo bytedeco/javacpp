@@ -2314,6 +2314,7 @@ public class Generator {
                     if (s != null) {
                         String S = Character.toUpperCase(s.charAt(0)) + s.substring(1);
                         out.println("    if (arg" + j + " == NULL) {");
+                        releaseParameters(methodInfo, j, "        ");
                         out.println("        env->ThrowNew(JavaCPP_getClass(env, " +
                                 jclasses.index(NullPointerException.class) + "), \"Enum for argument " + j + " is NULL.\");");
                         out.println("        return" + (methodInfo.returnType == void.class ? ";" : " 0;"));
@@ -2354,6 +2355,7 @@ public class Generator {
                             || (passBy instanceof ByRef && ((ByRef)passBy).nullValue().length() == 0)) {
                         // in the case of member ptr, ptr0 is our object pointer, which cannot be NULL
                         out.println("    if (ptr" + j + " == NULL) {");
+                        releaseParameters(methodInfo, j, "        ");
                         out.println("        env->ThrowNew(JavaCPP_getClass(env, " +
                                 jclasses.index(NullPointerException.class) + "), \"Pointer address of argument " + j + " is NULL.\");");
                         out.println("        return" + (methodInfo.returnType == void.class ? ";" : " 0;"));
@@ -2413,6 +2415,7 @@ public class Generator {
                         out.println("        arr" + j + " = (j" + paramNameLowerCase + "Array)env->CallObjectMethod(arg" + j + ", JavaCPP_arrayMID);");
                         out.println("        offset" + j + " = env->CallIntMethod(arg" + j + ", JavaCPP_arrayOffsetMID);");
                         out.println("        if (env->ExceptionOccurred() != NULL) {");
+                        releaseParameters(methodInfo, j, "            ");
                         out.println("            return" + (methodInfo.returnType == void.class ? ";" : " 0;"));
                         out.println("        } else {");
                         if (methodInfo.criticalRegion) {
@@ -3117,7 +3120,7 @@ public class Generator {
                             ", JavaCPP_addressFID, ptr_to_jlong(ptr" + j + "));");
                 }
             } else if (methodInfo.parameterTypes[j] == String.class) {
-                out.println("    " + releaseStringData("arg" + j, "ptr" + j, asUtf16(methodInfo, j)));
+                releaseParameter(methodInfo, j, releaseArrayFlag, "    ");
             } else if (methodInfo.parameterTypes[j].isArray() &&
                     methodInfo.parameterTypes[j].getComponentType().isPrimitive()) {
                 for (int k = 0; adapterInfo != null && k < adapterInfo.argc; k++) {
@@ -3127,15 +3130,7 @@ public class Generator {
                     out.println("        " + adapterInfo.name + "::deallocate(rowner" + (j+k) + ");");
                     out.println("    }");
                 }
-                out.print("    if (arg" + j + " != NULL) ");
-                if (methodInfo.criticalRegion || methodInfo.valueGetter || methodInfo.valueSetter ||
-                        methodInfo.memberGetter || methodInfo.memberSetter) {
-                    out.println("env->ReleasePrimitiveArrayCritical(arg" + j + ", ptr" + j + ", " + releaseArrayFlag + ");");
-                } else {
-                    String componentType = methodInfo.parameterTypes[j].getComponentType().getName();
-                    String componentTypeUpperCase = Character.toUpperCase(componentType.charAt(0)) + componentType.substring(1);
-                    out.println("env->Release" + componentTypeUpperCase + "ArrayElements(arg" + j + ", (j" + componentType + "*)ptr" + j + ", " + releaseArrayFlag + ");");
-                }
+                releaseParameter(methodInfo, j, releaseArrayFlag, "    ");
             } else if (Buffer.class.isAssignableFrom(methodInfo.parameterTypes[j])
                     && methodInfo.parameterTypes[j] != Buffer.class) {
                 for (int k = 0; adapterInfo != null && k < adapterInfo.argc; k++) {
@@ -3145,17 +3140,49 @@ public class Generator {
                     out.println("        " + adapterInfo.name + "::deallocate(rowner" + (j+k) + ");");
                     out.println("    }");
                 }
-                out.print("    if (arr" + j + " != NULL) ");
-                String parameterSimpleName = methodInfo.parameterTypes[j].getSimpleName();
-                parameterSimpleName = parameterSimpleName.substring(0, parameterSimpleName.length() - 6);
-                String parameterSimpleNameLowerCase = Character.toLowerCase(parameterSimpleName.charAt(0)) + parameterSimpleName.substring(1);
-                if (methodInfo.criticalRegion) {
-                    out.println("env->ReleasePrimitiveArrayCritical(arr" + j + ", ptr" + j + " - position" + j +", " + releaseArrayFlag + ");");
-                } else {
-                    out.println("env->Release" + parameterSimpleName + "ArrayElements(arr" + j + ", " +
-                                "(j" + parameterSimpleNameLowerCase + "*)(ptr" + j + " - position" + j +"), " +
-                                releaseArrayFlag + ");");
-                }
+                releaseParameter(methodInfo, j, releaseArrayFlag, "    ");
+            }
+        }
+    }
+
+    /** Releases the parameters obtained before {@code end}, to return early from {@link #parametersBefore}. */
+    void releaseParameters(MethodInformation methodInfo, int end, String indent) {
+        int skipParameters = methodInfo.parameterTypes.length > 0 && methodInfo.parameterTypes[0] == Class.class ? 1 : 0;
+        for (int j = skipParameters; j < end; j++) {
+            if (!methodInfo.parameterRaw[j]) {
+                // nothing got modified yet, so there is nothing to copy back to JVM
+                releaseParameter(methodInfo, j, "JNI_ABORT", indent);
+            }
+        }
+    }
+
+    void releaseParameter(MethodInformation methodInfo, int j, String releaseArrayFlag, String indent) {
+        Class<?> type = methodInfo.parameterTypes[j];
+        if (type == String.class) {
+            out.println(indent + releaseStringData("arg" + j, "ptr" + j, asUtf16(methodInfo, j)));
+        } else if (type.isArray() && type.getComponentType().isPrimitive()) {
+            out.print(indent + "if (arg" + j + " != NULL) ");
+            if (methodInfo.criticalRegion || methodInfo.valueGetter || methodInfo.valueSetter ||
+                    methodInfo.memberGetter || methodInfo.memberSetter) {
+                out.println("env->ReleasePrimitiveArrayCritical(arg" + j + ", ptr" + j + ", " + releaseArrayFlag + ");");
+            } else {
+                String componentType = type.getComponentType().getName();
+                String componentTypeUpperCase = Character.toUpperCase(componentType.charAt(0)) + componentType.substring(1);
+                out.println("env->Release" + componentTypeUpperCase + "ArrayElements(arg" + j + ", (j" + componentType + "*)ptr" + j + ", " + releaseArrayFlag + ");");
+            }
+        } else if (Buffer.class.isAssignableFrom(type) && type != Buffer.class) {
+            // undo both offset and position to get back the pointer originally returned by JNI
+            String arrayPtr = "ptr" + j + " - position" + j + " - offset" + j;
+            out.print(indent + "if (arr" + j + " != NULL) ");
+            String parameterSimpleName = type.getSimpleName();
+            parameterSimpleName = parameterSimpleName.substring(0, parameterSimpleName.length() - 6);
+            String parameterSimpleNameLowerCase = Character.toLowerCase(parameterSimpleName.charAt(0)) + parameterSimpleName.substring(1);
+            if (methodInfo.criticalRegion) {
+                out.println("env->ReleasePrimitiveArrayCritical(arr" + j + ", " + arrayPtr + ", " + releaseArrayFlag + ");");
+            } else {
+                out.println("env->Release" + parameterSimpleName + "ArrayElements(arr" + j + ", " +
+                            "(j" + parameterSimpleNameLowerCase + "*)(" + arrayPtr + "), " +
+                            releaseArrayFlag + ");");
             }
         }
     }
