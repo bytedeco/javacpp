@@ -2299,6 +2299,15 @@ public class Generator {
         String adapterLine  = "";
         AdapterInformation prevAdapterInfo = null;
         int skipParameters = methodInfo.parameterTypes.length > 0 && methodInfo.parameterTypes[0] == Class.class ? 1 : 0;
+        if (copiesArrayRegion(methodInfo)) {
+            // the offset and the length come straight from Java, so check them against the array
+            // before taking a critical pointer to its elements, which we must not throw across
+            out.println("    if (arg0 != NULL && (arg1 < 0 || arg2 < 0 || (jlong)arg1 + (jlong)arg2 > env->GetArrayLength(arg0))) {");
+            out.println("        env->ThrowNew(JavaCPP_getClass(env, " +
+                    jclasses.index(IndexOutOfBoundsException.class) + "), \"Array region out of bounds for argument 0.\");");
+            out.println("        return" + (methodInfo.returnType == void.class ? ";" : " 0;"));
+            out.println("    }");
+        }
         for (int j = skipParameters; j < methodInfo.parameterTypes.length; j++) {
             if (!methodInfo.parameterTypes[j].isPrimitive()) {
                 Annotation passBy = by(methodInfo, j);
@@ -2598,6 +2607,30 @@ public class Generator {
         return returnPrefix;
     }
 
+    /**
+     * Returns {@code true} when {@link #call(MethodInformation, String, boolean)} copies with
+     * {@code memcpy()} a region of the Java primitive array given as first parameter, taking the
+     * offset into that array from the second parameter and the number of elements from the third one.
+     */
+    boolean copiesArrayRegion(MethodInformation methodInfo) {
+        int k = methodInfo.parameterTypes.length - 1;
+        if (FunctionPointer.class.isAssignableFrom(methodInfo.cls) ||
+                !(methodInfo.valueGetter || methodInfo.valueSetter ||
+                  methodInfo.memberGetter || methodInfo.memberSetter)) {
+            return false;
+        }
+        if ((methodInfo.valueSetter || methodInfo.memberSetter) &&
+                !(by(methodInfo, k) instanceof ByRef) &&
+                adapterInformation(false, methodInfo, k) == null &&
+                methodInfo.parameterTypes[k] == String.class) {
+            return false;
+        }
+        return k >= 1 && methodInfo.parameterTypes[0].isArray() &&
+                methodInfo.parameterTypes[0].getComponentType().isPrimitive() &&
+                (methodInfo.parameterTypes[1] == int.class ||
+                 methodInfo.parameterTypes[1] == long.class);
+    }
+
     void call(MethodInformation methodInfo, String returnPrefix, boolean secondCall) {
         boolean needSecondCall = false;
         String indent = secondCall ? "" : methodInfo.throwsException != null ? "        " : "    ";
@@ -2633,10 +2666,7 @@ public class Generator {
                 }
                 wantsPointer = true;
                 prefix = ", ";
-            } else if (k >= 1 && methodInfo.parameterTypes[0].isArray() &&
-                    methodInfo.parameterTypes[0].getComponentType().isPrimitive() &&
-                    (methodInfo.parameterTypes[1] == int.class ||
-                     methodInfo.parameterTypes[1] == long.class)) {
+            } else if (copiesArrayRegion(methodInfo)) {
                 // special considerations for primitive arrays
                 out.print(indent + "memcpy(");
                 wantsPointer = true;
