@@ -1181,4 +1181,42 @@ public class PointerTest {
         System.out.println(bytesBefore + " " + bytesAfter);
         assertTrue(Math.abs(bytesAfter - bytesBefore) < 100_000_000 + buffer.get(0));
     }
+
+    @Test public void testArrayRegion() {
+        System.out.println("ArrayRegion");
+
+        BytePointer pointer = new BytePointer(8);
+        byte[] array = new byte[4];
+
+        // regions that fit must keep working the way they always did
+        pointer.position(0).get(array, 0, array.length);
+        pointer.position(0).put(array, 0, array.length);
+        pointer.position(0).get(array, 1, array.length - 1);
+        pointer.position(0).put(array, 1, array.length - 1);
+
+        int[][] regions = {{0, array.length + 1}, {array.length, 1}, {-1, 1}, {0, -1}, {1, Integer.MAX_VALUE}};
+        for (int[] region : regions) {
+            try {
+                pointer.position(0).get(array, region[0], region[1]);
+                fail("IndexOutOfBoundsException should have been thrown for " + region[0] + ", " + region[1]);
+            } catch (IndexOutOfBoundsException e) {
+                System.out.println(e);
+            }
+            try {
+                pointer.position(0).put(array, region[0], region[1]);
+                fail("IndexOutOfBoundsException should have been thrown for " + region[0] + ", " + region[1]);
+            } catch (IndexOutOfBoundsException e) {
+                System.out.println(e);
+            }
+        }
+
+        IntPointer intPointer = new IntPointer(8);
+        int[] intArray = new int[4];
+        try {
+            intPointer.position(0).get(intArray, 0, intArray.length + 1);
+            fail("IndexOutOfBoundsException should have been thrown.");
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println(e);
+        }
+    }
 }
