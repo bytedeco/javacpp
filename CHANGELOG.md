@@ -1,4 +1,5 @@
 
+ * Fix `Generator` not correctly releasing arrays and buffers on error or with slices ([pull #840](https://github.com/bytedeco/javacpp/pull/840))
  * Enhance `Generator` with bounds checking on getter and setter array copy ([pull #837](https://github.com/bytedeco/javacpp/pull/837))
  * Enable full RELRO for JNI libraries in Linux platform properties ([pull #836](https://github.com/bytedeco/javacpp/pull/836))
  * Restrict access to cache directory created inside system-wide `java.io.tmpdir` ([pull #835](https://github.com/bytedeco/javacpp/pull/835))
