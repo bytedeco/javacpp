@@ -5,6 +5,7 @@ import static org.junit.Assert.*;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -54,8 +55,15 @@ public class ThreadTest {
     @BeforeClass public static void setUpClass() throws Exception {
         System.out.println("Builder");
         Class c = ThreadTest.class;
-        Builder builder = new Builder().classesOrPackages(c.getName());
-        File[] outputFiles = builder.build();
+        Locale defaultLocale = Locale.getDefault();
+        try {
+            // generated code must not depend on the locale: here, "I".toLowerCase() is a dotless "i"
+            Locale.setDefault(new Locale("tr", "TR"));
+            Builder builder = new Builder().classesOrPackages(c.getName());
+            File[] outputFiles = builder.build();
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
 
         System.out.println("Loader");
         Loader.load(c);

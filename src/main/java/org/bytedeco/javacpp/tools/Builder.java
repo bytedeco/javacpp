@@ -52,6 +52,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.jar.JarOutputStream;
@@ -587,7 +588,7 @@ public class Builder {
         if (generated) {
             if (compile) {
                 int exitValue = 0;
-                String s = properties.getProperty("platform.library.static", "false").toLowerCase();
+                String s = properties.getProperty("platform.library.static", "false").toLowerCase(Locale.ROOT);
                 if (s.equals("true") || s.equals("t") || s.equals("")) {
                     outputFiles = new File[sourceFilenames.length];
                     for (int i = 0; exitValue == 0 && i < sourceFilenames.length; i++) {
@@ -999,7 +1000,7 @@ public class Builder {
             }
             for (Map.Entry<String, List<String>> entry : libProperties.entrySet()) {
                 String key = entry.getKey();
-                key = key.toUpperCase().replace('.', '_');
+                key = key.toUpperCase(Locale.ROOT).replace('.', '_');
 
                 List<String> values = entry.getValue();
                 String value = "";

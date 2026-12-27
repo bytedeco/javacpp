@@ -31,6 +31,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.bytedeco.javacpp.annotation.Name;
 import org.bytedeco.javacpp.annotation.Raw;
@@ -502,7 +503,7 @@ public class Pointer implements AutoCloseable {
             i++;
         }
         long size = Long.parseLong(string.substring(0, i));
-        switch (string.substring(i).trim().toLowerCase()) {
+        switch (string.substring(i).trim().toLowerCase(Locale.ROOT)) {
             case "%": size = size * relativeMultiple / 100; break;
             case "t": case "tb": size *= 1024L; /* no break */
             case "g": case "gb": size *= 1024L; /* no break */
@@ -515,8 +516,8 @@ public class Pointer implements AutoCloseable {
     }
 
     static {
-        String s = System.getProperty("org.bytedeco.javacpp.nopointergc", "false").toLowerCase();
-        s = System.getProperty("org.bytedeco.javacpp.noPointerGC", s).toLowerCase();
+        String s = System.getProperty("org.bytedeco.javacpp.nopointergc", "false").toLowerCase(Locale.ROOT);
+        s = System.getProperty("org.bytedeco.javacpp.noPointerGC", s).toLowerCase(Locale.ROOT);
         if (s.equals("true") || s.equals("t") || s.equals("")) {
             referenceQueue = null;
             deallocatorThread = null;
@@ -570,7 +571,7 @@ public class Pointer implements AutoCloseable {
             }
         }
 
-        String mx = System.getProperty("org.bytedeco.javacpp.mxbean", "false").toLowerCase();
+        String mx = System.getProperty("org.bytedeco.javacpp.mxbean", "false").toLowerCase(Locale.ROOT);
         if (mx.equals("true") || mx.equals("t") || mx.equals("")) {
             try {
                 Class c = Class.forName("org.bytedeco.javacpp.tools.PointerBufferPoolMXBean");
@@ -581,8 +582,8 @@ public class Pointer implements AutoCloseable {
             }
         }
 
-        s = System.getProperty("org.bytedeco.javacpp.nativeallocationtracer", "false").toLowerCase();
-        s = System.getProperty("org.bytedeco.javacpp.nativeAllocationTracer", s).toLowerCase();
+        s = System.getProperty("org.bytedeco.javacpp.nativeallocationtracer", "false").toLowerCase(Locale.ROOT);
+        s = System.getProperty("org.bytedeco.javacpp.nativeAllocationTracer", s).toLowerCase(Locale.ROOT);
         {
             boolean enabled = s.equals("true") || s.equals("t");
             Method markPointerMethod = null;

@@ -22,6 +22,8 @@
 
 package org.bytedeco.javacpp.tools;
 
+import java.util.Locale;
+
 /**
  * A simple but extensible logging interface that dumps messages to the "standard" output streams by default.
  *
@@ -31,7 +33,7 @@ public class Logger {
     /** If the "org.bytedeco.javacpp.logger" system property is set to "slf4j",
      *  returns new {@link Slf4jLogger#Slf4jLogger(Class)}, else returns new {@link #Logger()}. */
     public static Logger create(Class cls) {
-        String s = System.getProperty("org.bytedeco.javacpp.logger", "").toLowerCase();
+        String s = System.getProperty("org.bytedeco.javacpp.logger", "").toLowerCase(Locale.ROOT);
         if (s.equals("slf4j") || s.equals("slf4jlogger")) {
             return new Slf4jLogger(cls);
         } else {
@@ -41,7 +43,7 @@ public class Logger {
 
     static boolean debug = false;
     static {
-        String s = System.getProperty("org.bytedeco.javacpp.logger.debug", "false").toLowerCase();
+        String s = System.getProperty("org.bytedeco.javacpp.logger.debug", "false").toLowerCase(Locale.ROOT);
         debug = s.equals("true") || s.equals("t") || s.equals("");
     }
 
