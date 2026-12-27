@@ -1,3 +1,5 @@
+#include <string.h>
+
 signed char *bufferCallback(signed char *(*f)(signed char *buffer)) {
     static signed char value[] = {12};
     return f(value);
@@ -51,3 +53,10 @@ void putDouble(double *buffer, double value) {
     buffer[0] = value;
 }
 
+int sum(int *array, int *buffer, const char *string, int &value) {
+    return array[0] + buffer[0] + (int)strlen(string) + value;
+}
+
+int sum(int *array, int &value) {
+    return array[0] + value;
+}

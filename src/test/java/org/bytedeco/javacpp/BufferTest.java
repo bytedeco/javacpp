@@ -28,6 +28,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.ShortBuffer;
+import org.bytedeco.javacpp.annotation.ByRef;
 import org.bytedeco.javacpp.annotation.CriticalRegion;
 import org.bytedeco.javacpp.annotation.Platform;
 import org.bytedeco.javacpp.tools.Builder;
@@ -74,6 +75,10 @@ public class BufferTest {
     public static native void putFloat(FloatBuffer buffer, float value);
     public static native double getDouble(DoubleBuffer buffer);
     public static native void putDouble(DoubleBuffer buffer, double value);
+
+    public static native int sum(int[] array, IntBuffer buffer, String string, @ByRef IntPointer value);
+    @CriticalRegion
+    public static native int sum(int[] array, @ByRef IntPointer value);
 
     @BeforeClass public static void setUpClass() throws Exception {
         System.out.println("Builder");
@@ -221,5 +226,47 @@ public class BufferTest {
         assertEquals(getDouble(arrayBuffer), getDouble(directBuffer), 0.0);
         assertEquals(getDouble((DoubleBuffer)arrayBuffer.position(arrayBuffer.position() + 2)),
                      getDouble((DoubleBuffer)directBuffer.position(directBuffer.position() + 2)), 0.0);
+    }
+
+    @Test public void testSlicedBuffer() {
+        System.out.println("SlicedBuffer");
+
+        int[] array = {-2222, -1111, 0, 1111, 2222};
+        IntBuffer slicedBuffer = ((IntBuffer)IntBuffer.wrap(array).position(2)).slice();
+        assertEquals(2, slicedBuffer.arrayOffset());
+        putInt(slicedBuffer, 4200);
+        assertEquals(4200, array[2]);
+        assertEquals(4200, getInt(slicedBuffer));
+
+        long[] longArray = {-22222, -11111, 0, 11111, 22222};
+        LongBuffer slicedLongBuffer = ((LongBuffer)LongBuffer.wrap(longArray).position(2)).slice();
+        assertEquals(0, getLong(slicedLongBuffer));
+        assertEquals(11111, getLong((LongBuffer)slicedLongBuffer.position(1)));
+    }
+
+    @Test public void testNullReference() {
+        System.out.println("NullReference");
+
+        int[] array = new int[1024 * 1024];
+        IntBuffer buffer = IntBuffer.wrap(new int[1024 * 1024]);
+        IntPointer value = new IntPointer(1).put(3);
+        array[0] = 1;
+        buffer.put(0, 2);
+        assertEquals(10, sum(array, buffer, "four", value));
+        assertEquals(4, sum(array, value));
+
+        // each call copies 8 MB that must also get released on error
+        long physicalBytes = Pointer.physicalBytes();
+        for (int i = 0; i < 100; i++) {
+            try {
+                sum(array, buffer, "four", null);
+                fail("NullPointerException should have been thrown.");
+            } catch (NullPointerException e) { }
+            try {
+                sum(array, null);
+                fail("NullPointerException should have been thrown.");
+            } catch (NullPointerException e) { }
+        }
+        assertTrue(Pointer.physicalBytes() - physicalBytes < 400L * 1024 * 1024);
     }
 }
