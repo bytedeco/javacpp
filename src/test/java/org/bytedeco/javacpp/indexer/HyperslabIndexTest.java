@@ -23,6 +23,7 @@ package org.bytedeco.javacpp.indexer;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
 public class HyperslabIndexTest {
@@ -202,5 +203,28 @@ public class HyperslabIndexTest {
         assertEquals(5, INDEXER_3D.get(new long[]{0, 1, 0}), 0f);
         assertEquals(8, INDEXER_3D.get(new long[]{1, 0, 0}), 0f);
         assertEquals(11, INDEXER_3D.get(new long[]{1, 1, 0}), 0f);
+    }
+
+    @Test
+    public void testSizesNotModified() {
+        float[] array = new float[4 * 6];
+        for (int i = 0; i < array.length; i++) {
+            array[i] = i;
+        }
+        long[] sizes = {4, 6};
+        long[] ones = {1, 1};
+        FloatIndexer indexer = FloatIndexer.create(array, sizes);
+
+        // select two different 2 x 3 blocks reusing the same sizes
+        FloatIndexer block1 = indexer.reindex(Index.create(sizes, new long[]{0, 0}, ones, new long[]{2, 3}, ones));
+        FloatIndexer block2 = indexer.reindex(Index.create(indexer.sizes(), new long[]{2, 3}, ones, new long[]{2, 3}, ones));
+
+        assertEquals(8f, block1.get(1, 2), 0f);
+        assertEquals(15f, block2.get(0, 0), 0f);
+        assertEquals(23f, block2.get(1, 2), 0f);
+        assertArrayEquals(new long[]{4, 6}, sizes);
+        assertArrayEquals(new long[]{4, 6}, indexer.sizes());
+        assertArrayEquals(new long[]{2, 3}, block1.sizes());
+        assertArrayEquals(new long[]{2, 3}, block2.sizes());
     }
 }

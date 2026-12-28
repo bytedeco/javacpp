@@ -61,7 +61,7 @@ public class HyperslabIndex extends StrideIndex {
      * {@link #selectionCounts}, and {@link #selectionBlocks}. Also updates the {@link #sizes} for the resulting selection. */
     public HyperslabIndex(long[] sizes, long[] strides, long[] selectionOffsets, long[] selectionStrides,
             long[] selectionCounts, long[] selectionBlocks) {
-        super(sizes, strides);
+        super(sizes.clone(), strides); // sizes get updated below
         this.selectionOffsets = selectionOffsets;
         this.selectionStrides = selectionStrides;
         this.selectionCounts = selectionCounts;
