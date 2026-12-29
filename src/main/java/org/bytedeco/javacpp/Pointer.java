@@ -1036,9 +1036,55 @@ public class Pointer implements AutoCloseable {
         return asByteBuffer();
     }
 
-    public static native Pointer malloc(long size);
-    public static native Pointer calloc(long n, long size);
-    public static native Pointer realloc(Pointer p, long size);
+    /** A {@link Deallocator} that releases a malloc-family block with {@link #free(Pointer)}. */
+    static class MallocDeallocator implements Deallocator {
+        private final Pointer owner;
+        MallocDeallocator(Pointer owner) { this.owner = owner; }
+        @Override public void deallocate() { free(owner); }
+    }
+
+    /**
+     * Allocates with the C {@code malloc()} function and registers the block with a
+     * {@link MallocDeallocator}, so the allocation is accounted in
+     * {@link DeallocatorReference#totalBytes} and bounded by {@link #maxBytes} and
+     * {@link #maxPhysicalBytes}, exactly like the typed-pointer allocations.
+     */
+    public static Pointer malloc(long size) {
+        Pointer p = mallocNative(size);
+        if (p != null && !p.isNull()) {
+            p.capacity(size);
+            p.deallocator(new MallocDeallocator(p));
+        }
+        return p;
+    }
+    private static native Pointer mallocNative(long size);
+
+    /** Same as {@link #malloc(long)}, but for the C {@code calloc()} function. */
+    public static Pointer calloc(long n, long size) {
+        Pointer p = callocNative(n, size);
+        if (p != null && !p.isNull()) {
+            long bytes = n * size;
+            p.capacity(bytes >= 0 ? bytes : Long.MAX_VALUE);
+            p.deallocator(new MallocDeallocator(p));
+        }
+        return p;
+    }
+    private static native Pointer callocNative(long n, long size);
+
+    /** Same as {@link #malloc(long)}, but for the C {@code realloc()} function. */
+    public static Pointer realloc(Pointer p, long size) {
+        if (p != null && p.deallocator != null) {
+            // Unregister the old block without freeing it: reallocNative() releases it.
+            p.deallocate(false);
+        }
+        Pointer q = reallocNative(p, size);
+        if (q != null && !q.isNull()) {
+            q.capacity(size);
+            q.deallocator(new MallocDeallocator(q));
+        }
+        return q;
+    }
+    private static native Pointer reallocNative(Pointer p, long size);
     public static native void free(Pointer p);
 
     public static native Pointer memchr(Pointer p, int ch, long size);
