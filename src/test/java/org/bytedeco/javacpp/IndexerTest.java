@@ -22,6 +22,9 @@
 package org.bytedeco.javacpp;
 
 import java.io.File;
+import java.lang.reflect.Array;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -1338,5 +1341,106 @@ public class IndexerTest {
         assertEquals(value, UShortIndexer.create(new short[1]).put(0, value).get(0));
         assertEquals(value, UShortIndexer.create(ShortBuffer.allocate(1)).put(0, value).get(0));
         assertEquals(value, UShortIndexer.create(new ShortPointer(1)).put(0, value).get(0));
+    }
+
+    /** Returns 1 as something that can be passed as argument of the given type, or 2 of them for array types. */
+    static Object one(Class<?> type) {
+        if (type.isArray()) {
+            Object array = Array.newInstance(type.getComponentType(), 2);
+            Array.set(array, 0, one(type.getComponentType()));
+            Array.set(array, 1, one(type.getComponentType()));
+            return array;
+        }
+        return type == boolean.class ? (Object)true
+             : type == char.class ? (Object)(char)1
+             : type == BigInteger.class ? (Object)BigInteger.ONE
+             : (Object)(byte)1; // gets widened to other primitive types
+    }
+
+    /** Calls all getters and setters with a first index that becomes 0 when cast to {@code int}. */
+    static void checkLongIndices(Class<? extends Indexer> cls, Indexer indexer, Object array) throws Exception {
+        long index = 1L << 32;
+        for (Method m : cls.getMethods()) {
+            Class<?>[] types = m.getParameterTypes();
+            if (!m.getName().matches("(get|put).*") || types.length == 0
+                    || (types[0] != long.class && types[0] != long[].class)) {
+                continue;
+            }
+            Object[] args = new Object[types.length];
+            args[0] = types[0] == long.class ? (Object)index : new long[] {index, 1, 1};
+            for (int i = 1; i < args.length; i++) {
+                args[i] = one(types[i]);
+            }
+            try {
+                m.invoke(indexer, args);
+                fail("IndexOutOfBoundsException should have been thrown by " + indexer.getClass() + " for " + m);
+            } catch (InvocationTargetException e) {
+                assertTrue(m + " threw " + e.getCause(), e.getCause() instanceof IndexOutOfBoundsException);
+            }
+        }
+        Object zeros = Array.newInstance(array.getClass().getComponentType(), Array.getLength(array));
+        assertTrue(Arrays.deepEquals(new Object[] {zeros}, new Object[] {array}));
+    }
+
+    @Test public void testLongIndices() throws Exception {
+        System.out.println("LongIndices");
+        long[] sizes = {2, 2, 2};
+
+        byte[] bytes = new byte[8];
+        checkLongIndices(ByteIndexer.class, ByteIndexer.create(bytes, sizes), bytes);
+        checkLongIndices(ByteIndexer.class, ByteIndexer.create(ByteBuffer.wrap(bytes), sizes), bytes);
+
+        short[] shorts = new short[8];
+        checkLongIndices(ShortIndexer.class, ShortIndexer.create(shorts, sizes), shorts);
+        checkLongIndices(ShortIndexer.class, ShortIndexer.create(ShortBuffer.wrap(shorts), sizes), shorts);
+
+        int[] ints = new int[8];
+        checkLongIndices(IntIndexer.class, IntIndexer.create(ints, sizes), ints);
+        checkLongIndices(IntIndexer.class, IntIndexer.create(IntBuffer.wrap(ints), sizes), ints);
+
+        long[] longs = new long[8];
+        checkLongIndices(LongIndexer.class, LongIndexer.create(longs, sizes), longs);
+        checkLongIndices(LongIndexer.class, LongIndexer.create(LongBuffer.wrap(longs), sizes), longs);
+
+        float[] floats = new float[8];
+        checkLongIndices(FloatIndexer.class, FloatIndexer.create(floats, sizes), floats);
+        checkLongIndices(FloatIndexer.class, FloatIndexer.create(FloatBuffer.wrap(floats), sizes), floats);
+
+        double[] doubles = new double[8];
+        checkLongIndices(DoubleIndexer.class, DoubleIndexer.create(doubles, sizes), doubles);
+        checkLongIndices(DoubleIndexer.class, DoubleIndexer.create(DoubleBuffer.wrap(doubles), sizes), doubles);
+
+        char[] chars = new char[8];
+        checkLongIndices(CharIndexer.class, CharIndexer.create(chars, sizes), chars);
+        checkLongIndices(CharIndexer.class, CharIndexer.create(CharBuffer.wrap(chars), sizes), chars);
+
+        boolean[] booleans = new boolean[8];
+        checkLongIndices(BooleanIndexer.class, BooleanIndexer.create(booleans, sizes), booleans);
+        byte[] booleanBytes = new byte[8];
+        checkLongIndices(BooleanIndexer.class, BooleanIndexer.create(ByteBuffer.wrap(booleanBytes), sizes), booleanBytes);
+
+        byte[] uBytes = new byte[8];
+        checkLongIndices(UByteIndexer.class, UByteIndexer.create(uBytes, sizes), uBytes);
+        checkLongIndices(UByteIndexer.class, UByteIndexer.create(ByteBuffer.wrap(uBytes), sizes), uBytes);
+
+        short[] uShorts = new short[8];
+        checkLongIndices(UShortIndexer.class, UShortIndexer.create(uShorts, sizes), uShorts);
+        checkLongIndices(UShortIndexer.class, UShortIndexer.create(ShortBuffer.wrap(uShorts), sizes), uShorts);
+
+        int[] uInts = new int[8];
+        checkLongIndices(UIntIndexer.class, UIntIndexer.create(uInts, sizes), uInts);
+        checkLongIndices(UIntIndexer.class, UIntIndexer.create(IntBuffer.wrap(uInts), sizes), uInts);
+
+        long[] uLongs = new long[8];
+        checkLongIndices(ULongIndexer.class, ULongIndexer.create(uLongs, sizes), uLongs);
+        checkLongIndices(ULongIndexer.class, ULongIndexer.create(LongBuffer.wrap(uLongs), sizes), uLongs);
+
+        short[] halfs = new short[8];
+        checkLongIndices(HalfIndexer.class, HalfIndexer.create(halfs, sizes), halfs);
+        checkLongIndices(HalfIndexer.class, HalfIndexer.create(ShortBuffer.wrap(halfs), sizes), halfs);
+
+        short[] bfloat16s = new short[8];
+        checkLongIndices(Bfloat16Indexer.class, Bfloat16Indexer.create(bfloat16s, sizes), bfloat16s);
+        checkLongIndices(Bfloat16Indexer.class, Bfloat16Indexer.create(ShortBuffer.wrap(bfloat16s), sizes), bfloat16s);
     }
 }

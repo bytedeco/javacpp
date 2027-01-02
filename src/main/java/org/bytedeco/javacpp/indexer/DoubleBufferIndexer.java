@@ -64,67 +64,67 @@ public class DoubleBufferIndexer extends DoubleIndexer {
     }
 
     @Override public double get(long i) {
-        return buffer.get((int)index(i));
+        return buffer.get(toInt(index(i)));
     }
     @Override public DoubleIndexer get(long i, double[] d, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            d[offset + n] = buffer.get((int)index(i) + n);
+            d[offset + n] = buffer.get(toInt(index(i)) + n);
         }
         return this;
     }
     @Override public double get(long i, long j) {
-        return buffer.get((int)index(i, j));
+        return buffer.get(toInt(index(i, j)));
     }
     @Override public DoubleIndexer get(long i, long j, double[] d, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            d[offset + n] = buffer.get((int)index(i, j) + n);
+            d[offset + n] = buffer.get(toInt(index(i, j)) + n);
         }
         return this;
     }
     @Override public double get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k));
+        return buffer.get(toInt(index(i, j, k)));
     }
     @Override public double get(long... indices) {
-        return buffer.get((int)index(indices));
+        return buffer.get(toInt(index(indices)));
     }
     @Override public DoubleIndexer get(long[] indices, double[] d, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            d[offset + n] = buffer.get((int)index(indices) + n);
+            d[offset + n] = buffer.get(toInt(index(indices)) + n);
         }
         return this;
     }
 
     @Override public DoubleIndexer put(long i, double d) {
-        buffer.put((int)index(i), d);
+        buffer.put(toInt(index(i)), d);
         return this;
     }
     @Override public DoubleIndexer put(long i, double[] d, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, d[offset + n]);
+            buffer.put(toInt(index(i)) + n, d[offset + n]);
         }
         return this;
     }
     @Override public DoubleIndexer put(long i, long j, double d) {
-        buffer.put((int)index(i, j), d);
+        buffer.put(toInt(index(i, j)), d);
         return this;
     }
     @Override public DoubleIndexer put(long i, long j, double[] d, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, d[offset + n]);
+            buffer.put(toInt(index(i, j)) + n, d[offset + n]);
         }
         return this;
     }
     @Override public DoubleIndexer put(long i, long j, long k, double d) {
-        buffer.put((int)index(i, j, k), d);
+        buffer.put(toInt(index(i, j, k)), d);
         return this;
     }
     @Override public DoubleIndexer put(long[] indices, double d) {
-        buffer.put((int)index(indices), d);
+        buffer.put(toInt(index(indices)), d);
         return this;
     }
     @Override public DoubleIndexer put(long[] indices, double[] d, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, d[offset + n]);
+            buffer.put(toInt(index(indices)) + n, d[offset + n]);
         }
         return this;
     }

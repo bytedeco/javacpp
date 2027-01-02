@@ -64,67 +64,67 @@ public class HalfBufferIndexer extends HalfIndexer {
     }
 
     @Override public float get(long i) {
-        return toFloat(buffer.get((int)index(i)));
+        return toFloat(buffer.get(toInt(index(i))));
     }
     @Override public HalfIndexer get(long i, float[] h, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            h[offset + n] = toFloat(buffer.get((int)index(i) + n));
+            h[offset + n] = toFloat(buffer.get(toInt(index(i)) + n));
         }
         return this;
     }
     @Override public float get(long i, long j) {
-        return toFloat(buffer.get((int)index(i, j)));
+        return toFloat(buffer.get(toInt(index(i, j))));
     }
     @Override public HalfIndexer get(long i, long j, float[] h, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            h[offset + n] = toFloat(buffer.get((int)index(i, j) + n));
+            h[offset + n] = toFloat(buffer.get(toInt(index(i, j)) + n));
         }
         return this;
     }
     @Override public float get(long i, long j, long k) {
-        return toFloat(buffer.get((int)index(i, j, k)));
+        return toFloat(buffer.get(toInt(index(i, j, k))));
     }
     @Override public float get(long... indices) {
-        return toFloat(buffer.get((int)index(indices)));
+        return toFloat(buffer.get(toInt(index(indices))));
     }
     @Override public HalfIndexer get(long[] indices, float[] h, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            h[offset + n] = toFloat(buffer.get((int)index(indices) + n));
+            h[offset + n] = toFloat(buffer.get(toInt(index(indices)) + n));
         }
         return this;
     }
 
     @Override public HalfIndexer put(long i, float h) {
-        buffer.put((int)index(i), (short)fromFloat(h));
+        buffer.put(toInt(index(i)), (short)fromFloat(h));
         return this;
     }
     @Override public HalfIndexer put(long i, float[] h, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, (short)fromFloat(h[offset + n]));
+            buffer.put(toInt(index(i)) + n, (short)fromFloat(h[offset + n]));
         }
         return this;
     }
     @Override public HalfIndexer put(long i, long j, float h) {
-        buffer.put((int)index(i, j), (short)fromFloat(h));
+        buffer.put(toInt(index(i, j)), (short)fromFloat(h));
         return this;
     }
     @Override public HalfIndexer put(long i, long j, float[] h, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, (short)fromFloat(h[offset + n]));
+            buffer.put(toInt(index(i, j)) + n, (short)fromFloat(h[offset + n]));
         }
         return this;
     }
     @Override public HalfIndexer put(long i, long j, long k, float h) {
-        buffer.put((int)index(i, j, k), (short)fromFloat(h));
+        buffer.put(toInt(index(i, j, k)), (short)fromFloat(h));
         return this;
     }
     @Override public HalfIndexer put(long[] indices, float h) {
-        buffer.put((int)index(indices), (short)fromFloat(h));
+        buffer.put(toInt(index(indices)), (short)fromFloat(h));
         return this;
     }
     @Override public HalfIndexer put(long[] indices, float[] h, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, (short)fromFloat(h[offset + n]));
+            buffer.put(toInt(index(indices)) + n, (short)fromFloat(h[offset + n]));
         }
         return this;
     }

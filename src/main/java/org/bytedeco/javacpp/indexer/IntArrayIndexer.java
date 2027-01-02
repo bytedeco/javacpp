@@ -61,67 +61,67 @@ public class IntArrayIndexer extends IntIndexer {
     }
 
     @Override public int get(long i) {
-        return array[(int)index(i)];
+        return array[toInt(index(i))];
     }
     @Override public IntIndexer get(long i, int[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            m[offset + n] = array[(int)index(i) + n];
+            m[offset + n] = array[toInt(index(i)) + n];
         }
         return this;
     }
     @Override public int get(long i, long j) {
-        return array[(int)index(i, j)];
+        return array[toInt(index(i, j))];
     }
     @Override public IntIndexer get(long i, long j, int[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            m[offset + n] = array[(int)index(i, j) + n];
+            m[offset + n] = array[toInt(index(i, j)) + n];
         }
         return this;
     }
     @Override public int get(long i, long j, long k) {
-        return array[(int)index(i, j, k)];
+        return array[toInt(index(i, j, k))];
     }
     @Override public int get(long... indices) {
-        return array[(int)index(indices)];
+        return array[toInt(index(indices))];
     }
     @Override public IntIndexer get(long[] indices, int[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            m[offset + n] = array[(int)index(indices) + n];
+            m[offset + n] = array[toInt(index(indices)) + n];
         }
         return this;
     }
 
     @Override public IntIndexer put(long i, int n) {
-        array[(int)index(i)] = n;
+        array[toInt(index(i))] = n;
         return this;
     }
     @Override public IntIndexer put(long i, int[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i) + n] = m[offset + n];
+            array[toInt(index(i)) + n] = m[offset + n];
         }
         return this;
     }
     @Override public IntIndexer put(long i, long j, int n) {
-        array[(int)index(i, j)] = n;
+        array[toInt(index(i, j))] = n;
         return this;
     }
     @Override public IntIndexer put(long i, long j, int[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i, j) + n] = m[offset + n];
+            array[toInt(index(i, j)) + n] = m[offset + n];
         }
         return this;
     }
     @Override public IntIndexer put(long i, long j, long k, int n) {
-        array[(int)index(i, j, k)] = n;
+        array[toInt(index(i, j, k))] = n;
         return this;
     }
     @Override public IntIndexer put(long[] indices, int n) {
-        array[(int)index(indices)] = n;
+        array[toInt(index(indices))] = n;
         return this;
     }
     @Override public IntIndexer put(long[] indices, int[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(indices) + n] = m[offset + n];
+            array[toInt(index(indices)) + n] = m[offset + n];
         }
         return this;
     }

@@ -64,67 +64,67 @@ public class CharBufferIndexer extends CharIndexer {
     }
 
     @Override public char get(long i) {
-        return buffer.get((int)index(i));
+        return buffer.get(toInt(index(i)));
     }
     @Override public CharIndexer get(long i, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            c[offset + n] = buffer.get((int)index(i) + n);
+            c[offset + n] = buffer.get(toInt(index(i)) + n);
         }
         return this;
     }
     @Override public char get(long i, long j) {
-        return buffer.get((int)index(i, j));
+        return buffer.get(toInt(index(i, j)));
     }
     @Override public CharIndexer get(long i, long j, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            c[offset + n] = buffer.get((int)index(i, j) + n);
+            c[offset + n] = buffer.get(toInt(index(i, j)) + n);
         }
         return this;
     }
     @Override public char get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k));
+        return buffer.get(toInt(index(i, j, k)));
     }
     @Override public char get(long... indices) {
-        return buffer.get((int)index(indices));
+        return buffer.get(toInt(index(indices)));
     }
     @Override public CharIndexer get(long[] indices, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            c[offset + n] = buffer.get((int)index(indices) + n);
+            c[offset + n] = buffer.get(toInt(index(indices)) + n);
         }
         return this;
     }
 
     @Override public CharIndexer put(long i, char c) {
-        buffer.put((int)index(i), c);
+        buffer.put(toInt(index(i)), c);
         return this;
     }
     @Override public CharIndexer put(long i, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, c[offset + n]);
+            buffer.put(toInt(index(i)) + n, c[offset + n]);
         }
         return this;
     }
     @Override public CharIndexer put(long i, long j, char c) {
-        buffer.put((int)index(i, j), c);
+        buffer.put(toInt(index(i, j)), c);
         return this;
     }
     @Override public CharIndexer put(long i, long j, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, c[offset + n]);
+            buffer.put(toInt(index(i, j)) + n, c[offset + n]);
         }
         return this;
     }
     @Override public CharIndexer put(long i, long j, long k, char c) {
-        buffer.put((int)index(i, j, k), c);
+        buffer.put(toInt(index(i, j, k)), c);
         return this;
     }
     @Override public CharIndexer put(long[] indices, char c) {
-        buffer.put((int)index(indices), c);
+        buffer.put(toInt(index(indices)), c);
         return this;
     }
     @Override public CharIndexer put(long[] indices, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, c[offset + n]);
+            buffer.put(toInt(index(indices)) + n, c[offset + n]);
         }
         return this;
     }

@@ -61,67 +61,67 @@ public class UIntArrayIndexer extends UIntIndexer {
     }
 
     @Override public long get(long i) {
-        return array[(int)index(i)] & 0xFFFFFFFFL;
+        return array[toInt(index(i))] & 0xFFFFFFFFL;
     }
     @Override public UIntIndexer get(long i, long[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            m[offset + n] = array[(int)index(i) + n] & 0xFFFFFFFFL;
+            m[offset + n] = array[toInt(index(i)) + n] & 0xFFFFFFFFL;
         }
         return this;
     }
     @Override public long get(long i, long j) {
-        return array[(int)index(i, j)] & 0xFFFFFFFFL;
+        return array[toInt(index(i, j))] & 0xFFFFFFFFL;
     }
     @Override public UIntIndexer get(long i, long j, long[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            m[offset + n] = array[(int)index(i, j) + n] & 0xFFFFFFFFL;
+            m[offset + n] = array[toInt(index(i, j)) + n] & 0xFFFFFFFFL;
         }
         return this;
     }
     @Override public long get(long i, long j, long k) {
-        return array[(int)index(i, j, k)] & 0xFFFFFFFFL;
+        return array[toInt(index(i, j, k))] & 0xFFFFFFFFL;
     }
     @Override public long get(long... indices) {
-        return array[(int)index(indices)] & 0xFFFFFFFFL;
+        return array[toInt(index(indices))] & 0xFFFFFFFFL;
     }
     @Override public UIntIndexer get(long[] indices, long[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            m[offset + n] = array[(int)index(indices) + n] & 0xFFFFFFFFL;
+            m[offset + n] = array[toInt(index(indices)) + n] & 0xFFFFFFFFL;
         }
         return this;
     }
 
     @Override public UIntIndexer put(long i, long n) {
-        array[(int)index(i)] = (int)n;
+        array[toInt(index(i))] = (int)n;
         return this;
     }
     @Override public UIntIndexer put(long i, long[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i) + n] = (int)m[offset + n];
+            array[toInt(index(i)) + n] = (int)m[offset + n];
         }
         return this;
     }
     @Override public UIntIndexer put(long i, long j, long n) {
-        array[(int)index(i, j)] = (int)n;
+        array[toInt(index(i, j))] = (int)n;
         return this;
     }
     @Override public UIntIndexer put(long i, long j, long[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i, j) + n] = (int)m[offset + n];
+            array[toInt(index(i, j)) + n] = (int)m[offset + n];
         }
         return this;
     }
     @Override public UIntIndexer put(long i, long j, long k, long n) {
-        array[(int)index(i, j, k)] = (int)n;
+        array[toInt(index(i, j, k))] = (int)n;
         return this;
     }
     @Override public UIntIndexer put(long[] indices, long n) {
-        array[(int)index(indices)] = (int)n;
+        array[toInt(index(indices))] = (int)n;
         return this;
     }
     @Override public UIntIndexer put(long[] indices, long[] m, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(indices) + n] = (int)m[offset + n];
+            array[toInt(index(indices)) + n] = (int)m[offset + n];
         }
         return this;
     }

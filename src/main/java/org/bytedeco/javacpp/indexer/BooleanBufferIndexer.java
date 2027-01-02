@@ -64,67 +64,67 @@ public class BooleanBufferIndexer extends BooleanIndexer {
     }
 
     @Override public boolean get(long i) {
-        return buffer.get((int)index(i)) != 0;
+        return buffer.get(toInt(index(i))) != 0;
     }
     @Override public BooleanIndexer get(long i, boolean[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(i) + n) != 0;
+            b[offset + n] = buffer.get(toInt(index(i)) + n) != 0;
         }
         return this;
     }
     @Override public boolean get(long i, long j) {
-        return buffer.get((int)index(i, j)) != 0;
+        return buffer.get(toInt(index(i, j))) != 0;
     }
     @Override public BooleanIndexer get(long i, long j, boolean[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(i, j) + n) != 0;
+            b[offset + n] = buffer.get(toInt(index(i, j)) + n) != 0;
         }
         return this;
     }
     @Override public boolean get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k)) != 0;
+        return buffer.get(toInt(index(i, j, k))) != 0;
     }
     @Override public boolean get(long... indices) {
-        return buffer.get((int)index(indices)) != 0;
+        return buffer.get(toInt(index(indices))) != 0;
     }
     @Override public BooleanIndexer get(long[] indices, boolean[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(indices) + n) != 0;
+            b[offset + n] = buffer.get(toInt(index(indices)) + n) != 0;
         }
         return this;
     }
 
     @Override public BooleanIndexer put(long i, boolean b) {
-        buffer.put((int)index(i), b ? (byte)1 : (byte)0);
+        buffer.put(toInt(index(i)), b ? (byte)1 : (byte)0);
         return this;
     }
     @Override public BooleanIndexer put(long i, boolean[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, b[offset + n] ? (byte)1 : (byte)0);
+            buffer.put(toInt(index(i)) + n, b[offset + n] ? (byte)1 : (byte)0);
         }
         return this;
     }
     @Override public BooleanIndexer put(long i, long j, boolean b) {
-        buffer.put((int)index(i, j), b ? (byte)1 : (byte)0);
+        buffer.put(toInt(index(i, j)), b ? (byte)1 : (byte)0);
         return this;
     }
     @Override public BooleanIndexer put(long i, long j, boolean[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, b[offset + n] ? (byte)1 : (byte)0);
+            buffer.put(toInt(index(i, j)) + n, b[offset + n] ? (byte)1 : (byte)0);
         }
         return this;
     }
     @Override public BooleanIndexer put(long i, long j, long k, boolean b) {
-        buffer.put((int)index(i, j, k), b ? (byte)1 : (byte)0);
+        buffer.put(toInt(index(i, j, k)), b ? (byte)1 : (byte)0);
         return this;
     }
     @Override public BooleanIndexer put(long[] indices, boolean b) {
-        buffer.put((int)index(indices), b ? (byte)1 : (byte)0);
+        buffer.put(toInt(index(indices)), b ? (byte)1 : (byte)0);
         return this;
     }
     @Override public BooleanIndexer put(long[] indices, boolean[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, b[offset + n] ? (byte)1 : (byte)0);
+            buffer.put(toInt(index(indices)) + n, b[offset + n] ? (byte)1 : (byte)0);
         }
         return this;
     }

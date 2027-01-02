@@ -64,67 +64,67 @@ public class UShortBufferIndexer extends UShortIndexer {
     }
 
     @Override public int get(long i) {
-        return buffer.get((int)index(i)) & 0xFFFF;
+        return buffer.get(toInt(index(i))) & 0xFFFF;
     }
     @Override public UShortIndexer get(long i, int[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = buffer.get((int)index(i) + n) & 0xFFFF;
+            s[offset + n] = buffer.get(toInt(index(i)) + n) & 0xFFFF;
         }
         return this;
     }
     @Override public int get(long i, long j) {
-        return buffer.get((int)index(i, j)) & 0xFFFF;
+        return buffer.get(toInt(index(i, j))) & 0xFFFF;
     }
     @Override public UShortIndexer get(long i, long j, int[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = buffer.get((int)index(i, j) + n) & 0xFFFF;
+            s[offset + n] = buffer.get(toInt(index(i, j)) + n) & 0xFFFF;
         }
         return this;
     }
     @Override public int get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k)) & 0xFFFF;
+        return buffer.get(toInt(index(i, j, k))) & 0xFFFF;
     }
     @Override public int get(long... indices) {
-        return buffer.get((int)index(indices)) & 0xFFFF;
+        return buffer.get(toInt(index(indices))) & 0xFFFF;
     }
     @Override public UShortIndexer get(long[] indices, int[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = buffer.get((int)index(indices) + n) & 0xFFFF;
+            s[offset + n] = buffer.get(toInt(index(indices)) + n) & 0xFFFF;
         }
         return this;
     }
 
     @Override public UShortIndexer put(long i, int s) {
-        buffer.put((int)index(i), (short)s);
+        buffer.put(toInt(index(i)), (short)s);
         return this;
     }
     @Override public UShortIndexer put(long i, int[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, (short)s[offset + n]);
+            buffer.put(toInt(index(i)) + n, (short)s[offset + n]);
         }
         return this;
     }
     @Override public UShortIndexer put(long i, long j, int s) {
-        buffer.put((int)index(i, j), (short)s);
+        buffer.put(toInt(index(i, j)), (short)s);
         return this;
     }
     @Override public UShortIndexer put(long i, long j, int[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, (short)s[offset + n]);
+            buffer.put(toInt(index(i, j)) + n, (short)s[offset + n]);
         }
         return this;
     }
     @Override public UShortIndexer put(long i, long j, long k, int s) {
-        buffer.put((int)index(i, j, k), (short)s);
+        buffer.put(toInt(index(i, j, k)), (short)s);
         return this;
     }
     @Override public UShortIndexer put(long[] indices, int s) {
-        buffer.put((int)index(indices), (short)s);
+        buffer.put(toInt(index(indices)), (short)s);
         return this;
     }
     @Override public UShortIndexer put(long[] indices, int[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, (short)s[offset + n]);
+            buffer.put(toInt(index(indices)) + n, (short)s[offset + n]);
         }
         return this;
     }

@@ -64,67 +64,67 @@ public class ShortBufferIndexer extends ShortIndexer {
     }
 
     @Override public short get(long i) {
-        return buffer.get((int)index(i));
+        return buffer.get(toInt(index(i)));
     }
     @Override public ShortIndexer get(long i, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = buffer.get((int)index(i) + n);
+            s[offset + n] = buffer.get(toInt(index(i)) + n);
         }
         return this;
     }
     @Override public short get(long i, long j) {
-        return buffer.get((int)index(i, j));
+        return buffer.get(toInt(index(i, j)));
     }
     @Override public ShortIndexer get(long i, long j, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = buffer.get((int)index(i, j) + n);
+            s[offset + n] = buffer.get(toInt(index(i, j)) + n);
         }
         return this;
     }
     @Override public short get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k));
+        return buffer.get(toInt(index(i, j, k)));
     }
     @Override public short get(long... indices) {
-        return buffer.get((int)index(indices));
+        return buffer.get(toInt(index(indices)));
     }
     @Override public ShortIndexer get(long[] indices, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = buffer.get((int)index(indices) + n);
+            s[offset + n] = buffer.get(toInt(index(indices)) + n);
         }
         return this;
     }
 
     @Override public ShortIndexer put(long i, short s) {
-        buffer.put((int)index(i), s);
+        buffer.put(toInt(index(i)), s);
         return this;
     }
     @Override public ShortIndexer put(long i, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, s[offset + n]);
+            buffer.put(toInt(index(i)) + n, s[offset + n]);
         }
         return this;
     }
     @Override public ShortIndexer put(long i, long j, short s) {
-        buffer.put((int)index(i, j), s);
+        buffer.put(toInt(index(i, j)), s);
         return this;
     }
     @Override public ShortIndexer put(long i, long j, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, s[offset + n]);
+            buffer.put(toInt(index(i, j)) + n, s[offset + n]);
         }
         return this;
     }
     @Override public ShortIndexer put(long i, long j, long k, short s) {
-        buffer.put((int)index(i, j, k), s);
+        buffer.put(toInt(index(i, j, k)), s);
         return this;
     }
     @Override public ShortIndexer put(long[] indices, short s) {
-        buffer.put((int)index(indices), s);
+        buffer.put(toInt(index(indices)), s);
         return this;
     }
     @Override public ShortIndexer put(long[] indices, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, s[offset + n]);
+            buffer.put(toInt(index(indices)) + n, s[offset + n]);
         }
         return this;
     }

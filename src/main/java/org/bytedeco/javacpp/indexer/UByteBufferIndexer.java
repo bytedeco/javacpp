@@ -64,67 +64,67 @@ public class UByteBufferIndexer extends UByteIndexer {
     }
 
     @Override public int get(long i) {
-        return buffer.get((int)index(i)) & 0xFF;
+        return buffer.get(toInt(index(i))) & 0xFF;
     }
     @Override public UByteIndexer get(long i, int[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(i) + n) & 0xFF;
+            b[offset + n] = buffer.get(toInt(index(i)) + n) & 0xFF;
         }
         return this;
     }
     @Override public int get(long i, long j) {
-        return buffer.get((int)index(i, j)) & 0xFF;
+        return buffer.get(toInt(index(i, j))) & 0xFF;
     }
     @Override public UByteIndexer get(long i, long j, int[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(i, j) + n) & 0xFF;
+            b[offset + n] = buffer.get(toInt(index(i, j)) + n) & 0xFF;
         }
         return this;
     }
     @Override public int get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k)) & 0xFF;
+        return buffer.get(toInt(index(i, j, k))) & 0xFF;
     }
     @Override public int get(long... indices) {
-        return buffer.get((int)index(indices)) & 0xFF;
+        return buffer.get(toInt(index(indices))) & 0xFF;
     }
     @Override public UByteIndexer get(long[] indices, int[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(indices) + n) & 0xFF;
+            b[offset + n] = buffer.get(toInt(index(indices)) + n) & 0xFF;
         }
         return this;
     }
 
     @Override public UByteIndexer put(long i, int b) {
-        buffer.put((int)index(i), (byte)b);
+        buffer.put(toInt(index(i)), (byte)b);
         return this;
     }
     @Override public UByteIndexer put(long i, int[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, (byte)b[offset + n]);
+            buffer.put(toInt(index(i)) + n, (byte)b[offset + n]);
         }
         return this;
     }
     @Override public UByteIndexer put(long i, long j, int b) {
-        buffer.put((int)index(i, j), (byte)b);
+        buffer.put(toInt(index(i, j)), (byte)b);
         return this;
     }
     @Override public UByteIndexer put(long i, long j, int[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, (byte)b[offset + n]);
+            buffer.put(toInt(index(i, j)) + n, (byte)b[offset + n]);
         }
         return this;
     }
     @Override public UByteIndexer put(long i, long j, long k, int b) {
-        buffer.put((int)index(i, j, k), (byte)b);
+        buffer.put(toInt(index(i, j, k)), (byte)b);
         return this;
     }
     @Override public UByteIndexer put(long[] indices, int b) {
-        buffer.put((int)index(indices), (byte)b);
+        buffer.put(toInt(index(indices)), (byte)b);
         return this;
     }
     @Override public UByteIndexer put(long[] indices, int[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, (byte)b[offset + n]);
+            buffer.put(toInt(index(indices)) + n, (byte)b[offset + n]);
         }
         return this;
     }
