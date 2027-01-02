@@ -2081,7 +2081,7 @@ public class Loader {
      * is used to prevent the Loader from hanging onto Class objects the user may
      * be trying to unload.
      */
-    static WeakHashMap<Class<? extends Pointer>,HashMap<String,Integer>> memberOffsets =
+    static final WeakHashMap<Class<? extends Pointer>,HashMap<String,Integer>> memberOffsets =
             new WeakHashMap<Class<? extends Pointer>,HashMap<String,Integer>>();
 
     /**
@@ -2115,12 +2115,14 @@ public class Loader {
      * @param member the name of the native member variable
      * @param offset the value of {@code offsetof()} (or {@code sizeof()} when {@code member.equals("sizeof")})
      */
-    static synchronized void putMemberOffset(Class<? extends Pointer> type, String member, int offset) {
-        HashMap<String,Integer> offsets = memberOffsets.get(type);
-        if (offsets == null) {
-            memberOffsets.put(type, offsets = new HashMap<String,Integer>());
+    static void putMemberOffset(Class<? extends Pointer> type, String member, int offset) {
+        synchronized (memberOffsets) {
+            HashMap<String,Integer> offsets = memberOffsets.get(type);
+            if (offsets == null) {
+                memberOffsets.put(type, offsets = new HashMap<String,Integer>());
+            }
+            offsets.put(member, offset);
         }
-        offsets.put(member, offset);
     }
 
     /**
@@ -2131,13 +2133,14 @@ public class Loader {
      * @return {@code memberOffsets.get(type).get(member)}
      */
     public static int offsetof(Class<? extends Pointer> type, String member) {
-        // Should we synchronize that?
-        HashMap<String,Integer> offsets = memberOffsets.get(type);
-        while (offsets == null && type.getSuperclass() != null) {
-            type = type.getSuperclass().asSubclass(Pointer.class);
-            offsets = memberOffsets.get(type);
+        synchronized (memberOffsets) {
+            HashMap<String,Integer> offsets = memberOffsets.get(type);
+            while (offsets == null && type.getSuperclass() != null) {
+                type = type.getSuperclass().asSubclass(Pointer.class);
+                offsets = memberOffsets.get(type);
+            }
+            return offsets.get(member);
         }
-        return offsets.get(member);
     }
 
     /**
