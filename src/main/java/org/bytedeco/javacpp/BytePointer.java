@@ -218,7 +218,7 @@ public class BytePointer extends Pointer {
     public BytePointer putString(String s, String charsetName)
             throws UnsupportedEncodingException {
         byte[] bytes = s.getBytes(charsetName);
-        return put(bytes).put(bytes.length, (byte)0).limit(bytes.length);
+        return put(bytes).put(bytes.length, (byte)0).limit(position + bytes.length);
     }
     /**
      * Encodes the String into the given charset and copies it in native memory,
@@ -233,7 +233,7 @@ public class BytePointer extends Pointer {
      */
     public BytePointer putString(String s, Charset charset) {
         byte[] bytes = s.getBytes(charset);
-        return put(bytes).put(bytes.length, (byte)0).limit(bytes.length);
+        return put(bytes).put(bytes.length, (byte)0).limit(position + bytes.length);
     }
     /**
      * Encodes the String into the platform's default charset and copies it in
@@ -247,7 +247,7 @@ public class BytePointer extends Pointer {
      */
     public BytePointer putString(String s) {
         byte[] bytes = s.getBytes();
-        return put(bytes).put(bytes.length, (byte)0).limit(bytes.length);
+        return put(bytes).put(bytes.length, (byte)0).limit(position + bytes.length);
     }
 
     /** @return {@code get(0)} */

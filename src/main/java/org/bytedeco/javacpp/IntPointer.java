@@ -165,11 +165,8 @@ public class IntPointer extends Pointer {
      * @see #put(int[])
      */
     public IntPointer putString(String s) {
-        int[] codePoints = new int[s.length()];
-        for (int i = 0; i < codePoints.length; i++) {
-            codePoints[i] = s.codePointAt(i);
-        }
-        return put(codePoints).put(codePoints.length, (int)0).limit(codePoints.length);
+        int[] codePoints = s.codePoints().toArray();
+        return put(codePoints).put(codePoints.length, (int)0).limit(position + codePoints.length);
     }
 
     /** @return {@code get(0)} */

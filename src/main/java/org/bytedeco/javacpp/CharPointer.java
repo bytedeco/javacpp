@@ -165,7 +165,7 @@ public class CharPointer extends Pointer {
      */
     public CharPointer putString(String s) {
         char[] chars = s.toCharArray();
-        return put(chars).put(chars.length, (char)0).limit(chars.length);
+        return put(chars).put(chars.length, (char)0).limit(position + chars.length);
     }
 
     /** @return {@code get(0)} */
