@@ -1157,6 +1157,22 @@ public class Generator {
             out.println("    delete[] ptr;");
             out.println("}");
             out.println();
+            out.println("// an array member hands its extent to template argument deduction, so truncate to it, but");
+            out.println("// leave a single element array alone since it usually stands in for a flexible member");
+            out.println("template<typename T, size_t N, typename S> static JavaCPP_noinline void JavaCPP_copyString(T (&dst)[N], const S* src) {");
+            out.println("    size_t capacity = N * sizeof(T) / sizeof(S), length = std::char_traits<S>::length(src);");
+            out.println("    if (capacity > 1 && length >= capacity) {");
+            out.println("        length = capacity - 1;");
+            out.println("    }");
+            out.println("    std::char_traits<S>::copy((S*)dst, src, length);");
+            out.println("    ((S*)dst)[length] = 0;");
+            out.println("}");
+            out.println();
+            out.println("// the capacity of a pointer member is unknown, so copy as much as the caller asked for");
+            out.println("template<typename S> static JavaCPP_noinline void JavaCPP_copyString(const void* dst, const S* src) {");
+            out.println("    std::char_traits<S>::copy((S*)dst, src, std::char_traits<S>::length(src) + 1);");
+            out.println("}");
+            out.println();
         }
         out.println("class JavaCPP_hidden JavaCPP_exception : public std::exception {");
         out.println("public:");
@@ -2661,13 +2677,10 @@ public class Generator {
                     !(by(methodInfo, k) instanceof ByRef) &&
                     adapterInformation(false, methodInfo, k) == null &&
                     methodInfo.parameterTypes[k] == String.class) {
-                // special considerations for char arrays as strings
-                if (asUtf16(methodInfo, k)) {
-                    out.print(indent + "memcpy(");
-                    suffix = ", (std::char_traits<char16_t>::length(ptr" + k + ") + 1) * sizeof(char16_t))";
-                } else {
-                    out.print(indent + "strcpy((char*)");
-                }
+                // special considerations for char arrays as strings: the length comes from the
+                // Java String, so leave it to JavaCPP_copyString() to truncate it when the
+                // destination is an array it can take the extent of
+                out.print(indent + "JavaCPP_copyString(");
                 wantsPointer = true;
                 prefix = ", ";
             } else if (copiesArrayRegion(methodInfo)) {

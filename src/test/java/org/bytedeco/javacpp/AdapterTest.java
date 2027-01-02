@@ -27,6 +27,8 @@ import org.bytedeco.javacpp.annotation.ByRef;
 import org.bytedeco.javacpp.annotation.Cast;
 import org.bytedeco.javacpp.annotation.Const;
 import org.bytedeco.javacpp.annotation.Function;
+import org.bytedeco.javacpp.annotation.MemberGetter;
+import org.bytedeco.javacpp.annotation.MemberSetter;
 import org.bytedeco.javacpp.annotation.Name;
 import org.bytedeco.javacpp.annotation.Optional;
 import org.bytedeco.javacpp.annotation.Platform;
@@ -79,6 +81,23 @@ public class AdapterTest {
 
     static native @Const @ByRef @StdString byte[] getConstStdString();
     static native @Const @ByRef @Cast("char*") @StdBasicString("char") byte[] getConstStdString2();
+
+    static class CharArrayData extends Pointer {
+        CharArrayData(Pointer p) { super(p); }
+        CharArrayData() { allocate(); }
+        native void allocate();
+
+        @MemberGetter native @Cast("char*") BytePointer name();
+        @MemberSetter native CharArrayData name(String name);
+        native int guard(); native CharArrayData guard(int guard);
+
+        @MemberGetter native @Cast("char16_t*") CharPointer name16();
+        @MemberSetter native CharArrayData name16(@AsUtf16 String name16);
+        native int guard16(); native CharArrayData guard16(int guard16);
+
+        @MemberGetter native @Cast("char*") BytePointer flexible();
+        @MemberSetter native CharArrayData flexible(String flexible);
+    }
 
     static class SharedData extends Pointer {
         SharedData(Pointer p) { super(p); }
@@ -395,6 +414,30 @@ public class AdapterTest {
         assertNotNull(m2.deallocator());
         m.deallocate();
         m2.deallocate();
+    }
+
+    @Test public void testCharArrayMember() {
+        System.out.println("CharArrayMember");
+        CharArrayData data = new CharArrayData();
+        data.guard(0x11223344).guard16(0x55667788);
+
+        data.name("0123456789abcdef");
+        assertEquals("0123456", data.name().getString());
+        assertEquals(0x11223344, data.guard());
+
+        data.name16("0123456789abcdef");
+        assertEquals("0123456", data.name16().getString());
+        assertEquals(0x55667788, data.guard16());
+
+        data.name("abc").name16("def");
+        assertEquals("abc", data.name().getString());
+        assertEquals("def", data.name16().getString());
+        assertEquals(0x11223344, data.guard());
+        assertEquals(0x55667788, data.guard16());
+
+        // a single element array is left unbounded, since it is how a flexible member gets declared
+        data.flexible("0123456789abcdef");
+        assertEquals("0123456789abcdef", data.flexible().getString());
     }
 
     @Test public void testOptional() {
