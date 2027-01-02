@@ -94,6 +94,9 @@ public class AdapterTest {
         @MemberGetter native @Cast("char16_t*") CharPointer name16();
         @MemberSetter native CharArrayData name16(@AsUtf16 String name16);
         native int guard16(); native CharArrayData guard16(int guard16);
+
+        @MemberGetter native @Cast("char*") BytePointer flexible();
+        @MemberSetter native CharArrayData flexible(String flexible);
     }
 
     static class SharedData extends Pointer {
@@ -431,6 +434,10 @@ public class AdapterTest {
         assertEquals("def", data.name16().getString());
         assertEquals(0x11223344, data.guard());
         assertEquals(0x55667788, data.guard16());
+
+        // a single element array is left unbounded, since it is how a flexible member gets declared
+        data.flexible("0123456789abcdef");
+        assertEquals("0123456789abcdef", data.flexible().getString());
     }
 
     @Test public void testOptional() {

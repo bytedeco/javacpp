@@ -59,6 +59,8 @@ struct CharArrayData {
     int guard;
     char16_t name16[8];
     int guard16;
+    char flexible[1]; // the usual stand-in for a flexible array member, backed by the slack below
+    char slack[32];
 };
 
 int constructorCount = 0;
