@@ -25,6 +25,7 @@ package org.bytedeco.javacpp.tools;
 import org.bytedeco.javacpp.Pointer;
 
 import java.lang.ref.PhantomReference;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Objects;
@@ -252,7 +253,9 @@ public class NativeAllocationTracer {
      * @return a collection of {@code Site} objects representing the allocation statistics
      */
     public static Collection<Site> getSites() {
-        return sites.values();
+        synchronized (NativeAllocationTracer.class) {
+            return new ArrayList<Site>(sites.values());
+        }
     }
 
     /**

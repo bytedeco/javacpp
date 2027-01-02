@@ -31,6 +31,8 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.Test;
@@ -174,6 +176,47 @@ public class LoaderTest {
             }
         } finally {
             Loader.deleteDirectory(tmpdir);
+        }
+    }
+
+    /** Stands in for a peer class whose member offsets a native library registers on load. */
+    static class OffsetPointer extends Pointer { }
+
+    @Test(timeout = 120000) public void testMemberOffsetsWhileRegistering() throws Exception {
+        System.out.println("offsetof while putMemberOffset registers members");
+        final AtomicReference<Throwable> failure = new AtomicReference<Throwable>();
+        final AtomicBoolean stop = new AtomicBoolean();
+        long deadline = System.currentTimeMillis() + 3000;
+        while (failure.get() == null && System.currentTimeMillis() < deadline) {
+            synchronized (Loader.memberOffsets) {
+                Loader.memberOffsets.remove(OffsetPointer.class);
+            }
+            Loader.putMemberOffset(OffsetPointer.class, "sizeof", 4);
+            stop.set(false);
+            Thread reader = new Thread() {
+                @Override public void run() {
+                    try {
+                        while (!stop.get()) {
+                            int size = Loader.sizeof(OffsetPointer.class);
+                            if (size != 4) {
+                                throw new IllegalStateException("sizeof() returned " + size);
+                            }
+                        }
+                    } catch (Throwable t) {
+                        failure.set(t);
+                    }
+                }
+            };
+            reader.start();
+            // a library registering the offsets of its members, as it does on load
+            for (int i = 0; i < 20000 && failure.get() == null; i++) {
+                Loader.putMemberOffset(OffsetPointer.class, "member" + i, i);
+            }
+            stop.set(true);
+            reader.join();
+        }
+        if (failure.get() != null) {
+            throw new AssertionError("Loader.sizeof() failed while members were being registered", failure.get());
         }
     }
 }
