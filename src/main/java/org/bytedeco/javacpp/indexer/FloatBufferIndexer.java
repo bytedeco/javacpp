@@ -64,67 +64,67 @@ public class FloatBufferIndexer extends FloatIndexer {
     }
 
     @Override public float get(long i) {
-        return buffer.get((int)index(i));
+        return buffer.get(toInt(index(i)));
     }
     @Override public FloatIndexer get(long i, float[] f, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            f[offset + n] = buffer.get((int)index(i) + n);
+            f[offset + n] = buffer.get(toInt(index(i)) + n);
         }
         return this;
     }
     @Override public float get(long i, long j) {
-        return buffer.get((int)index(i, j));
+        return buffer.get(toInt(index(i, j)));
     }
     @Override public FloatIndexer get(long i, long j, float[] f, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            f[offset + n] = buffer.get((int)index(i, j) + n);
+            f[offset + n] = buffer.get(toInt(index(i, j)) + n);
         }
         return this;
     }
     @Override public float get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k));
+        return buffer.get(toInt(index(i, j, k)));
     }
     @Override public float get(long... indices) {
-        return buffer.get((int)index(indices));
+        return buffer.get(toInt(index(indices)));
     }
     @Override public FloatIndexer get(long[] indices, float[] f, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            f[offset + n] = buffer.get((int)index(indices) + n);
+            f[offset + n] = buffer.get(toInt(index(indices)) + n);
         }
         return this;
     }
 
     @Override public FloatIndexer put(long i, float f) {
-        buffer.put((int)index(i), f);
+        buffer.put(toInt(index(i)), f);
         return this;
     }
     @Override public FloatIndexer put(long i, float[] f, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, f[offset + n]);
+            buffer.put(toInt(index(i)) + n, f[offset + n]);
         }
         return this;
     }
     @Override public FloatIndexer put(long i, long j, float f) {
-        buffer.put((int)index(i, j), f);
+        buffer.put(toInt(index(i, j)), f);
         return this;
     }
     @Override public FloatIndexer put(long i, long j, float[] f, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, f[offset + n]);
+            buffer.put(toInt(index(i, j)) + n, f[offset + n]);
         }
         return this;
     }
     @Override public FloatIndexer put(long i, long j, long k, float f) {
-        buffer.put((int)index(i, j, k), f);
+        buffer.put(toInt(index(i, j, k)), f);
         return this;
     }
     @Override public FloatIndexer put(long[] indices, float f) {
-        buffer.put((int)index(indices), f);
+        buffer.put(toInt(index(indices)), f);
         return this;
     }
     @Override public FloatIndexer put(long[] indices, float[] f, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, f[offset + n]);
+            buffer.put(toInt(index(indices)) + n, f[offset + n]);
         }
         return this;
     }

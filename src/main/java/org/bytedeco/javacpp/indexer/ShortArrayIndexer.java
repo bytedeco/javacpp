@@ -61,67 +61,67 @@ public class ShortArrayIndexer extends ShortIndexer {
     }
 
     @Override public short get(long i) {
-        return array[(int)index(i)];
+        return array[toInt(index(i))];
     }
     @Override public ShortIndexer get(long i, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = array[(int)index(i) + n];
+            s[offset + n] = array[toInt(index(i)) + n];
         }
         return this;
     }
     @Override public short get(long i, long j) {
-        return array[(int)index(i, j)];
+        return array[toInt(index(i, j))];
     }
     @Override public ShortIndexer get(long i, long j, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = array[(int)index(i, j) + n];
+            s[offset + n] = array[toInt(index(i, j)) + n];
         }
         return this;
     }
     @Override public short get(long i, long j, long k) {
-        return array[(int)index(i, j, k)];
+        return array[toInt(index(i, j, k))];
     }
     @Override public short get(long... indices) {
-        return array[(int)index(indices)];
+        return array[toInt(index(indices))];
     }
     @Override public ShortIndexer get(long[] indices, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            s[offset + n] = array[(int)index(indices) + n];
+            s[offset + n] = array[toInt(index(indices)) + n];
         }
         return this;
     }
 
     @Override public ShortIndexer put(long i, short s) {
-        array[(int)index(i)] = s;
+        array[toInt(index(i))] = s;
         return this;
     }
     @Override public ShortIndexer put(long i, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i) + n] = s[offset + n];
+            array[toInt(index(i)) + n] = s[offset + n];
         }
         return this;
     }
     @Override public ShortIndexer put(long i, long j, short s) {
-        array[(int)index(i, j)] = s;
+        array[toInt(index(i, j))] = s;
         return this;
     }
     @Override public ShortIndexer put(long i, long j, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i, j) + n] = s[offset + n];
+            array[toInt(index(i, j)) + n] = s[offset + n];
         }
         return this;
     }
     @Override public ShortIndexer put(long i, long j, long k, short s) {
-        array[(int)index(i, j, k)] = s;
+        array[toInt(index(i, j, k))] = s;
         return this;
     }
     @Override public ShortIndexer put(long[] indices, short s) {
-        array[(int)index(indices)] = s;
+        array[toInt(index(indices))] = s;
         return this;
     }
     @Override public ShortIndexer put(long[] indices, short[] s, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(indices) + n] = s[offset + n];
+            array[toInt(index(indices)) + n] = s[offset + n];
         }
         return this;
     }

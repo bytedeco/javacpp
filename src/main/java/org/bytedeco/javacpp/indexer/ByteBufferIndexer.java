@@ -64,124 +64,124 @@ public class ByteBufferIndexer extends ByteIndexer {
     }
 
     @Override public byte get(long i) {
-        return buffer.get((int)index(i));
+        return buffer.get(toInt(index(i)));
     }
     @Override public ByteIndexer get(long i, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(i) + n);
+            b[offset + n] = buffer.get(toInt(index(i)) + n);
         }
         return this;
     }
     @Override public byte get(long i, long j) {
-        return buffer.get((int)index(i, j));
+        return buffer.get(toInt(index(i, j)));
     }
     @Override public ByteIndexer get(long i, long j, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(i, j) + n);
+            b[offset + n] = buffer.get(toInt(index(i, j)) + n);
         }
         return this;
     }
     @Override public byte get(long i, long j, long k) {
-        return buffer.get((int)index(i, j, k));
+        return buffer.get(toInt(index(i, j, k)));
     }
     @Override public byte get(long... indices) {
-        return buffer.get((int)index(indices));
+        return buffer.get(toInt(index(indices)));
     }
     @Override public ByteIndexer get(long[] indices, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = buffer.get((int)index(indices) + n);
+            b[offset + n] = buffer.get(toInt(index(indices)) + n);
         }
         return this;
     }
 
     @Override public ByteIndexer put(long i, byte b) {
-        buffer.put((int)index(i), b);
+        buffer.put(toInt(index(i)), b);
         return this;
     }
     @Override public ByteIndexer put(long i, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, b[offset + n]);
+            buffer.put(toInt(index(i)) + n, b[offset + n]);
         }
         return this;
     }
     @Override public ByteIndexer put(long i, long j, byte b) {
-        buffer.put((int)index(i, j), b);
+        buffer.put(toInt(index(i, j)), b);
         return this;
     }
     @Override public ByteIndexer put(long i, long j, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, b[offset + n]);
+            buffer.put(toInt(index(i, j)) + n, b[offset + n]);
         }
         return this;
     }
     @Override public ByteIndexer put(long i, long j, long k, byte b) {
-        buffer.put((int)index(i, j, k), b);
+        buffer.put(toInt(index(i, j, k)), b);
         return this;
     }
     @Override public ByteIndexer put(long[] indices, byte b) {
-        buffer.put((int)index(indices), b);
+        buffer.put(toInt(index(indices)), b);
         return this;
     }
     @Override public ByteIndexer put(long[] indices, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, b[offset + n]);
+            buffer.put(toInt(index(indices)) + n, b[offset + n]);
         }
         return this;
     }
 
     @Override public byte getByte(long i) {
-        return buffer.get((int)i);
+        return buffer.get(toInt(i));
     }
     @Override public ByteIndexer putByte(long i, byte b) {
-        buffer.put((int)i, b);
+        buffer.put(toInt(i), b);
         return this;
     }
 
     @Override public short getShort(long i) {
-        return buffer.getShort((int)i);
+        return buffer.getShort(toInt(i));
     }
     @Override public ByteIndexer putShort(long i, short s) {
-        buffer.putShort((int)i, s);
+        buffer.putShort(toInt(i), s);
         return this;
     }
 
     @Override public int getInt(long i) {
-        return buffer.getInt((int)i);
+        return buffer.getInt(toInt(i));
     }
     @Override public ByteIndexer putInt(long i, int j) {
-        buffer.putInt((int)i, j);
+        buffer.putInt(toInt(i), j);
         return this;
     }
 
     @Override public long getLong(long i) {
-        return buffer.getLong((int)i);
+        return buffer.getLong(toInt(i));
     }
     @Override public ByteIndexer putLong(long i, long j) {
-        buffer.putLong((int)i, j);
+        buffer.putLong(toInt(i), j);
         return this;
     }
 
     @Override public float getFloat(long i) {
-        return buffer.getFloat((int)i);
+        return buffer.getFloat(toInt(i));
     }
     @Override public ByteIndexer putFloat(long i, float f) {
-        buffer.putFloat((int)i, f);
+        buffer.putFloat(toInt(i), f);
         return this;
     }
 
     @Override public double getDouble(long i) {
-        return buffer.getDouble((int)i);
+        return buffer.getDouble(toInt(i));
     }
     @Override public ByteIndexer putDouble(long i, double d) {
-        buffer.putDouble((int)i, d);
+        buffer.putDouble(toInt(i), d);
         return this;
     }
 
     @Override public char getChar(long i) {
-        return buffer.getChar((int)i);
+        return buffer.getChar(toInt(i));
     }
     @Override public ByteIndexer putChar(long i, char c) {
-        buffer.putChar((int)i, c);
+        buffer.putChar(toInt(i), c);
         return this;
     }
 

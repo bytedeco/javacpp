@@ -61,67 +61,67 @@ public class CharArrayIndexer extends CharIndexer {
     }
 
     @Override public char get(long i) {
-        return array[(int)index(i)];
+        return array[toInt(index(i))];
     }
     @Override public CharIndexer get(long i, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            c[offset + n] = array[(int)index(i) + n];
+            c[offset + n] = array[toInt(index(i)) + n];
         }
         return this;
     }
     @Override public char get(long i, long j) {
-        return array[(int)index(i, j)];
+        return array[toInt(index(i, j))];
     }
     @Override public CharIndexer get(long i, long j, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            c[offset + n] = array[(int)index(i, j) + n];
+            c[offset + n] = array[toInt(index(i, j)) + n];
         }
         return this;
     }
     @Override public char get(long i, long j, long k) {
-        return array[(int)index(i, j, k)];
+        return array[toInt(index(i, j, k))];
     }
     @Override public char get(long... indices) {
-        return array[(int)index(indices)];
+        return array[toInt(index(indices))];
     }
     @Override public CharIndexer get(long[] indices, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            c[offset + n] = array[(int)index(indices) + n];
+            c[offset + n] = array[toInt(index(indices)) + n];
         }
         return this;
     }
 
     @Override public CharIndexer put(long i, char c) {
-        array[(int)index(i)] = c;
+        array[toInt(index(i))] = c;
         return this;
     }
     @Override public CharIndexer put(long i, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i) + n] = c[offset + n];
+            array[toInt(index(i)) + n] = c[offset + n];
         }
         return this;
     }
     @Override public CharIndexer put(long i, long j, char c) {
-        array[(int)index(i, j)] = c;
+        array[toInt(index(i, j))] = c;
         return this;
     }
     @Override public CharIndexer put(long i, long j, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i, j) + n] = c[offset + n];
+            array[toInt(index(i, j)) + n] = c[offset + n];
         }
         return this;
     }
     @Override public CharIndexer put(long i, long j, long k, char c) {
-        array[(int)index(i, j, k)] = c;
+        array[toInt(index(i, j, k))] = c;
         return this;
     }
     @Override public CharIndexer put(long[] indices, char c) {
-        array[(int)index(indices)] = c;
+        array[toInt(index(indices))] = c;
         return this;
     }
     @Override public CharIndexer put(long[] indices, char[] c, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(indices) + n] = c[offset + n];
+            array[toInt(index(indices)) + n] = c[offset + n];
         }
         return this;
     }

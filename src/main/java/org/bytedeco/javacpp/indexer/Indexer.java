@@ -103,6 +103,14 @@ public abstract class Indexer implements AutoCloseable {
         return i;
     }
 
+    /** Returns {@code (int)i} or throws {@link IndexOutOfBoundsException} if the value does not fit. */
+    protected static final int toInt(long i) {
+        if ((int)i != i) {
+            throw new IndexOutOfBoundsException(Long.toString(i));
+        }
+        return (int)i;
+    }
+
     /** See {@link StrideIndex#defaultStrides(long...)}. */
     @Deprecated public static long[] strides(long... sizes) {
         return StrideIndex.defaultStrides(sizes);

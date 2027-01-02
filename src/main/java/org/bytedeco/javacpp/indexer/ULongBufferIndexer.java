@@ -65,67 +65,67 @@ public class ULongBufferIndexer extends ULongIndexer {
     }
 
     @Override public BigInteger get(long i) {
-        return toBigInteger(buffer.get((int)index(i)));
+        return toBigInteger(buffer.get(toInt(index(i))));
     }
     @Override public ULongIndexer get(long i, BigInteger[] l, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            l[offset + n] = toBigInteger(buffer.get((int)index(i) + n));
+            l[offset + n] = toBigInteger(buffer.get(toInt(index(i)) + n));
         }
         return this;
     }
     @Override public BigInteger get(long i, long j) {
-        return toBigInteger(buffer.get((int)index(i, j)));
+        return toBigInteger(buffer.get(toInt(index(i, j))));
     }
     @Override public ULongIndexer get(long i, long j, BigInteger[] l, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            l[offset + n] = toBigInteger(buffer.get((int)index(i, j) + n));
+            l[offset + n] = toBigInteger(buffer.get(toInt(index(i, j)) + n));
         }
         return this;
     }
     @Override public BigInteger get(long i, long j, long k) {
-        return toBigInteger(buffer.get((int)index(i, j, k)));
+        return toBigInteger(buffer.get(toInt(index(i, j, k))));
     }
     @Override public BigInteger get(long... indices) {
-        return toBigInteger(buffer.get((int)index(indices)));
+        return toBigInteger(buffer.get(toInt(index(indices))));
     }
     @Override public ULongIndexer get(long[] indices, BigInteger[] l, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            l[offset + n] = toBigInteger(buffer.get((int)index(indices) + n));
+            l[offset + n] = toBigInteger(buffer.get(toInt(index(indices)) + n));
         }
         return this;
     }
 
     @Override public ULongIndexer put(long i, BigInteger l) {
-        buffer.put((int)index(i), fromBigInteger(l));
+        buffer.put(toInt(index(i)), fromBigInteger(l));
         return this;
     }
     @Override public ULongIndexer put(long i, BigInteger[] l, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i) + n, fromBigInteger(l[offset + n]));
+            buffer.put(toInt(index(i)) + n, fromBigInteger(l[offset + n]));
         }
         return this;
     }
     @Override public ULongIndexer put(long i, long j, BigInteger l) {
-        buffer.put((int)index(i, j), fromBigInteger(l));
+        buffer.put(toInt(index(i, j)), fromBigInteger(l));
         return this;
     }
     @Override public ULongIndexer put(long i, long j, BigInteger[] l, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(i, j) + n, fromBigInteger(l[offset + n]));
+            buffer.put(toInt(index(i, j)) + n, fromBigInteger(l[offset + n]));
         }
         return this;
     }
     @Override public ULongIndexer put(long i, long j, long k, BigInteger l) {
-        buffer.put((int)index(i, j, k), fromBigInteger(l));
+        buffer.put(toInt(index(i, j, k)), fromBigInteger(l));
         return this;
     }
     @Override public ULongIndexer put(long[] indices, BigInteger l) {
-        buffer.put((int)index(indices), fromBigInteger(l));
+        buffer.put(toInt(index(indices)), fromBigInteger(l));
         return this;
     }
     @Override public ULongIndexer put(long[] indices, BigInteger[] l, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            buffer.put((int)index(indices) + n, fromBigInteger(l[offset + n]));
+            buffer.put(toInt(index(indices)) + n, fromBigInteger(l[offset + n]));
         }
         return this;
     }

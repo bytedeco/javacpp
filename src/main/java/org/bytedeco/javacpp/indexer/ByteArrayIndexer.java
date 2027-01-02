@@ -68,67 +68,67 @@ public class ByteArrayIndexer extends ByteIndexer {
     }
 
     @Override public byte get(long i) {
-        return array[(int)index(i)];
+        return array[toInt(index(i))];
     }
     @Override public ByteIndexer get(long i, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = array[(int)index(i) + n];
+            b[offset + n] = array[toInt(index(i)) + n];
         }
         return this;
     }
     @Override public byte get(long i, long j) {
-        return array[(int)index(i, j)];
+        return array[toInt(index(i, j))];
     }
     @Override public ByteIndexer get(long i, long j, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = array[(int)index(i, j) + n];
+            b[offset + n] = array[toInt(index(i, j)) + n];
         }
         return this;
     }
     @Override public byte get(long i, long j, long k) {
-        return array[(int)index(i, j, k)];
+        return array[toInt(index(i, j, k))];
     }
     @Override public byte get(long... indices) {
-        return array[(int)index(indices)];
+        return array[toInt(index(indices))];
     }
     @Override public ByteIndexer get(long[] indices, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            b[offset + n] = array[(int)index(indices) + n];
+            b[offset + n] = array[toInt(index(indices)) + n];
         }
         return this;
     }
 
     @Override public ByteIndexer put(long i, byte b) {
-        array[(int)index(i)] = b;
+        array[toInt(index(i))] = b;
         return this;
     }
     @Override public ByteIndexer put(long i, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i) + n] = b[offset + n];
+            array[toInt(index(i)) + n] = b[offset + n];
         }
         return this;
     }
     @Override public ByteIndexer put(long i, long j, byte b) {
-        array[(int)index(i, j)] = b;
+        array[toInt(index(i, j))] = b;
         return this;
     }
     @Override public ByteIndexer put(long i, long j, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(i, j) + n] = b[offset + n];
+            array[toInt(index(i, j)) + n] = b[offset + n];
         }
         return this;
     }
     @Override public ByteIndexer put(long i, long j, long k, byte b) {
-        array[(int)index(i, j, k)] = b;
+        array[toInt(index(i, j, k))] = b;
         return this;
     }
     @Override public ByteIndexer put(long[] indices, byte b) {
-        array[(int)index(indices)] = b;
+        array[toInt(index(indices))] = b;
         return this;
     }
     @Override public ByteIndexer put(long[] indices, byte[] b, int offset, int length) {
         for (int n = 0; n < length; n++) {
-            array[(int)index(indices) + n] = b[offset + n];
+            array[toInt(index(indices)) + n] = b[offset + n];
         }
         return this;
     }
@@ -141,10 +141,10 @@ public class ByteArrayIndexer extends ByteIndexer {
     }
 
     @Override public byte getByte(long i) {
-        return array[(int)i];
+        return array[toInt(i)];
     }
     @Override public ByteIndexer putByte(long i, byte b) {
-        array[(int)i] = b;
+        array[toInt(i)] = b;
         return this;
     }
 
@@ -152,14 +152,14 @@ public class ByteArrayIndexer extends ByteIndexer {
         if (RAW != null) {
             return RAW.getShort(array, checkIndex(i, array.length - 1));
         } else {
-            return getBuffer().getShort((int)i);
+            return getBuffer().getShort(toInt(i));
         }
     }
     @Override public ByteIndexer putShort(long i, short s) {
         if (RAW != null) {
             RAW.putShort(array, checkIndex(i, array.length - 1), s);
         } else {
-            getBuffer().putShort((int)i, s);
+            getBuffer().putShort(toInt(i), s);
         }
         return this;
     }
@@ -168,14 +168,14 @@ public class ByteArrayIndexer extends ByteIndexer {
         if (RAW != null) {
             return RAW.getInt(array, checkIndex(i, array.length - 3));
         } else {
-            return getBuffer().getInt((int)i);
+            return getBuffer().getInt(toInt(i));
         }
     }
     @Override public ByteIndexer putInt(long i, int j) {
         if (RAW != null) {
             RAW.putInt(array, checkIndex(i, array.length - 3), j);
         } else {
-            getBuffer().putInt((int)i, j);
+            getBuffer().putInt(toInt(i), j);
         }
         return this;
     }
@@ -184,14 +184,14 @@ public class ByteArrayIndexer extends ByteIndexer {
         if (RAW != null) {
             return RAW.getLong(array, checkIndex(i, array.length - 7));
         } else {
-            return getBuffer().getLong((int)i);
+            return getBuffer().getLong(toInt(i));
         }
     }
     @Override public ByteIndexer putLong(long i, long j) {
         if (RAW != null) {
             RAW.putLong(array, checkIndex(i, array.length - 7), j);
         } else {
-            getBuffer().putLong((int)i, j);
+            getBuffer().putLong(toInt(i), j);
         }
         return this;
     }
@@ -200,14 +200,14 @@ public class ByteArrayIndexer extends ByteIndexer {
         if (RAW != null) {
             return RAW.getFloat(array, checkIndex(i, array.length - 3));
         } else {
-            return getBuffer().getFloat((int)i);
+            return getBuffer().getFloat(toInt(i));
         }
     }
     @Override public ByteIndexer putFloat(long i, float f) {
         if (RAW != null) {
             RAW.putFloat(array, checkIndex(i, array.length - 3), f);
         } else {
-            getBuffer().putFloat((int)i, f);
+            getBuffer().putFloat(toInt(i), f);
         }
         return this;
     }
@@ -216,14 +216,14 @@ public class ByteArrayIndexer extends ByteIndexer {
         if (RAW != null) {
             return RAW.getDouble(array, checkIndex(i, array.length - 7));
         } else {
-            return getBuffer().getDouble((int)i);
+            return getBuffer().getDouble(toInt(i));
         }
     }
     @Override public ByteIndexer putDouble(long i, double d) {
         if (RAW != null) {
             RAW.putDouble(array, checkIndex(i, array.length - 7), d);
         } else {
-            getBuffer().putDouble((int)i, d);
+            getBuffer().putDouble(toInt(i), d);
         }
         return this;
     }
@@ -232,14 +232,14 @@ public class ByteArrayIndexer extends ByteIndexer {
         if (RAW != null) {
             return RAW.getChar(array, checkIndex(i, array.length - 1));
         } else {
-            return getBuffer().getChar((int)i);
+            return getBuffer().getChar(toInt(i));
         }
     }
     @Override public ByteIndexer putChar(long i, char c) {
         if (RAW != null) {
             RAW.putChar(array, checkIndex(i, array.length - 1), c);
         } else {
-            getBuffer().putChar((int)i, c);
+            getBuffer().putChar(toInt(i), c);
         }
         return this;
     }
