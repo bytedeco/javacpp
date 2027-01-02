@@ -1219,4 +1219,40 @@ public class PointerTest {
             System.out.println(e);
         }
     }
+
+    @Test public void testPutStringPosition() {
+        System.out.println("PutStringPosition");
+
+        // putString() writes at the current position, so the limit it sets
+        // must be position + length, not just length. Otherwise getString()
+        // truncates the string (or asByteBuffer() rejects limit < position).
+        BytePointer bytePointer = new BytePointer(16);
+        bytePointer.position(4).putString("hello world");
+        assertEquals(15, bytePointer.limit());
+        assertEquals("hello world", bytePointer.getString());
+        assertEquals(11, bytePointer.asByteBuffer().remaining());
+
+        CharPointer charPointer = new CharPointer(16);
+        charPointer.position(4).putString("hello world");
+        assertEquals(15, charPointer.limit());
+        assertEquals("hello world", charPointer.getString());
+
+        IntPointer intPointer = new IntPointer(16);
+        intPointer.position(4).putString("hello world");
+        assertEquals(15, intPointer.limit());
+        assertEquals("hello world", intPointer.getString());
+
+        // Supplementary characters are one code point in UTF-32, not a
+        // code point followed by a lone low surrogate.
+        String supplementary = "a\uD83D\uDE00b";
+        IntPointer supplementaryPointer = new IntPointer(supplementary);
+        assertEquals(3, supplementaryPointer.limit());
+        assertEquals(0x1F600, supplementaryPointer.get(1));
+        assertEquals(supplementary, supplementaryPointer.getString());
+
+        // Position 0 must keep behaving the way it always did.
+        assertEquals("hello", new BytePointer("hello").getString());
+        assertEquals("hello", new CharPointer("hello").getString());
+        assertEquals("hello", new IntPointer("hello").getString());
+    }
 }
